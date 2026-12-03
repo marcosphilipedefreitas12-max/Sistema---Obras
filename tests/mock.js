@@ -49,6 +49,20 @@ window.SIS_MOCK = (function () {
       linhas: [{ linha: 6, d: ['COT-001', 'Cimento CP-II', 'Fornecedor Exemplo', 'R$ 1.200,00', 'Fechado', ''], v: { 0: 'COT-001', 2: 'Estrutura', 4: 'Cimento CP-II', 5: 'sc', 6: 40, 35: 'Fornecedor Exemplo', 36: 1200, 38: 'Fechado' } }] };
     if (id === 'compras') t = { cols: [col(0, 'Nº', 'numero'), col(1, 'Material'), col(7, 'Fornecedor'), col(11, 'Valor (R$)', 'numero')],
       linhas: [{ linha: 5, d: ['1', 'Areia média', 'Areal Exemplo', '800'], v: { 0: 1, 1: 'Areia média', 2: 'Estrutura', 3: 6, 7: 'Areal Exemplo', 11: 800 } }] };
+    if (id === 'concreto') {
+      var nm = ['Data', 'NF / Romaneio', 'Usina / Fornecedor', 'Elemento / Pavimento', 'Eixos / Local Específico', 'Volume (m³)', 'fck Especificado (MPa)', 'Slump Projeto (cm)', 'Slump Aferido (cm)', 'Saída Usina', 'Chegada Obra', 'Início Descarga', 'Fim Descarga', 'Identificação dos CPs', 'Resistência 7d (MPa)', 'Resistência 28d (MPa)', 'Status', 'Responsável / Recebedor', 'Observações'];
+      var tp = { 0: 'data', 5: 'numero', 6: 'numero', 8: 'numero', 9: 'hora', 10: 'hora', 11: 'hora', 12: 'hora', 14: 'numero', 15: 'numero' };
+      var cc = nm.map(function (x, k) { return col(k + 1, x, tp[k] || 'texto', k === 16 ? { opcoes: ['Aprovado', 'Pendente', 'Reprovado'] } : {}); });
+      var L = function (ln, a) { var v = {}; a.forEach(function (x, k) { if (x !== '' && x != null) v[k + 1] = x; }); return { linha: ln, d: a.map(function (x) { return x == null ? '' : String(x); }), v: v }; };
+      t = { cols: cc, linhas: [
+        L(9, ['2026-10-08', 'NF 1001', 'Usina Exemplo', 'Laje Pav 01', 'Eixos A–C / 1–3', 8, 30, '12 ± 2', 12, '07:10', '07:45', '07:55', '08:40', 'CP-01A / CP-01B', 22.1, 33.8, 'Aprovado', 'Engenharia', '']),
+        L(10, ['2026-10-08', 'NF 1002', 'Usina Exemplo', 'Laje Pav 01', 'Eixos D–F / 1–3', 8, 30, '12 ± 2', 11, '07:50', '08:30', '08:40', '09:25', 'CP-02A / CP-02B', 23.0, 32.9, 'Aprovado', 'Engenharia', '']),
+        L(11, ['2026-10-08', 'NF 1003', 'Usina Exemplo', 'Laje Pav 01', 'Eixos A–F / 4', 6, 30, '12 ± 2', 12.5, '08:35', '09:10', '09:20', '10:00', 'CP-03A / CP-03B', 21.6, 31.4, 'Aprovado', 'Engenharia', '']),
+        L(12, ['2026-10-15', 'NF 1088', 'Usina Exemplo', 'Laje Pav 02', 'Eixos A–C / 1–2', 8, 30, '12 ± 2', 12, '06:50', '07:30', '07:40', '08:20', 'CP-04A / CP-04B', 22.4, 33.1, 'Aprovado', 'Engenharia', '']),
+        L(13, ['2026-10-15', 'NF 1091', 'Usina Exemplo', 'Laje Pav 02', 'Eixos C–D / 3–4 (vigas V12 a V15)', 8, 30, '12 ± 2', 15, '07:30', '08:50', '09:10', '10:20', 'CP-05A / CP-05B', 19.2, 27.1, 'Pendente', 'Engenharia', 'Trânsito na chegada; água adicionada na obra?']),
+        L(14, ['2026-10-15', 'NF 1095', 'Usina Exemplo', 'Laje Pav 02', 'Eixos E–F / 1–4', 7.5, 30, '12 ± 2', 11.5, '08:20', '09:00', '09:15', '10:00', 'CP-06A / CP-06B', 22.9, '', 'Pendente', 'Engenharia', '']),
+        L(15, ['2026-11-12', 'NF 1210', 'Outra Usina', 'Pilares Pav 03', 'Pilares P01 a P10', 6, 35, '16 ± 2', 16, '13:00', '13:40', '13:50', '14:30', 'CP-07A / CP-07B', '', '', 'Pendente', 'Encarregado', ''])] };
+    }
     t.id = id; t.aba = id; t.chave = 0; t.mostrar = []; t.livres = 100; t.novo = true;
     return (TAB[id] = t);
   }
@@ -66,6 +80,7 @@ window.SIS_MOCK = (function () {
     if (fn === 'sisObraRemover') { OB = OB.filter(function (o) { return o.id !== a; }); return obras(); }
     if (fn === 'sisModeloDefinir') return obras();
     if (fn === 'sisAbaLer') return JSON.parse(JSON.stringify(tabela(a)));
+    if (fn === 'sisConcretoPreparar') return JSON.parse(JSON.stringify(tabela('concreto')));
     if (fn === 'sisAbaSalvar') {
       var t = tabela(a), vals = args[2], l = args[1] || 100 + (n++), linha = t.linhas.filter(function (x) { return x.linha === l; })[0];
       if (!linha) { linha = { linha: l, d: t.cols.map(function () { return ''; }), v: {} }; t.linhas.unshift(linha); }
