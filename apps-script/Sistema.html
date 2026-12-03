@@ -3094,12 +3094,12 @@ function vObras(forcar) {
 }
 function formCadastrarObra() {
   abrirGaveta('<header><h2>Cadastrar obra existente</h2><div class="info">Para uma planilha de obra que já existe</div></header><div class="conteudo">' +
-    campo('Link da planilha da obra (obrigatório)', '<input id="oLink" placeholder="https://docs.google.com/spreadsheets/d/...">', 'Abra a planilha e copie o endereço lá em cima no navegador. Ela precisa estar no modelo de gerenciamento de obra.') +
+    campo('Nome da planilha da obra (obrigatório)', '<input id="oLink" placeholder="Ex.: Gerenciamento_Obra_Residencial Bela Vista">', 'O nome do arquivo no Google Drive (pode ser só uma parte). Ela precisa estar no modelo de gerenciamento de obra.') +
     campo('Responsáveis', '<input id="oResp" placeholder="Ex.: Eng. Ana">', 'Só para aparecer na lista. Quem acessa é definido no Compartilhar da planilha.') +
     '</div><footer><span style="flex:1"></span><button class="btn sec" onclick="fecharGaveta()">Cancelar</button><button class="btn" onclick="cadastrarObra()">Cadastrar obra</button></footer>');
 }
 function cadastrarObra() {
-  var l = el('oLink').value.trim(); if (!l) return aviso('Cole o link da planilha.');
+  var l = el('oLink').value.trim(); if (!l) return aviso('Escreva o nome da planilha.');
   chamar('sisObraCadastrar', l, el('oResp').value.trim()).then(function () { fecharGaveta(); aviso('Obra cadastrada.'); vObras(true); }).catch(function () {});
 }
 function formNovaObra() {
@@ -3109,7 +3109,6 @@ function formNovaObra() {
     campo('Nome da obra (obrigatório)', '<input id="oNome" placeholder="Ex.: Residencial Bela Vista">', 'Vai para o Resumo da planilha e para a lista de obras.') +
     campo('E-mails do engenheiro e da equipe', '<textarea id="oMails" placeholder="engenheiro@empresa.com, mestre@empresa.com"></textarea>', 'Recebem acesso de Editor a esta obra (e um e-mail do Google avisando). Separe por vírgula. Você também pode compartilhar depois pela planilha.') +
     '<p class="info">A planilha nova fica no seu Google Drive. Depois de criada, preencha a aba Resumo (datas, orçamento etc.).</p>' +
-    '<details><summary class="info">Usar outra planilha como Modelo</summary>' + campo('Link do Modelo (opcional)', '<input id="oMod" placeholder="https://docs.google.com/spreadsheets/d/...">', 'Só se quiser trocar o Modelo. Fica guardado para as próximas obras.') + '</details>' +
     '</div><footer><span style="flex:1"></span><button class="btn sec" onclick="fecharGaveta()">Cancelar</button><button class="btn" onclick="novaObra()">Criar obra</button></footer>');
 }
 function novaObra() {
