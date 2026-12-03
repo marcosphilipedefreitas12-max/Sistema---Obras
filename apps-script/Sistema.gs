@@ -408,6 +408,18 @@ function sisIdDoLink_(link) {
   if (!m) throw new Error('Cole o link completo da planilha (o endereço que começa com https://docs.google.com/spreadsheets/d/...).');
   return m[1];
 }
+/** Aceita o link OU o nome da planilha (procura no Drive de quem está usando). */
+function sisAcharPlanilha_(txt) {
+  txt = String(txt || '').trim(); if (!txt) throw new Error('Escreva o nome da planilha da obra.');
+  if (/\/d\/[a-zA-Z0-9_-]{20,}/.test(txt) || /^[a-zA-Z0-9_-]{30,}$/.test(txt)) return sisIdDoLink_(txt);
+  var q = txt.replace(/["\\]/g, ''), it = DriveApp.searchFiles('title contains "' + q + '" and mimeType = "application/vnd.google-apps.spreadsheet" and trashed = false'), achou = [];
+  while (it.hasNext() && achou.length < 20) { var f = it.next(); if (f.getName() !== SIS_MODELO_NOME) achou.push(f); }
+  var exato = achou.filter(function (f) { return f.getName().toLowerCase() === q.toLowerCase(); });
+  if (exato.length === 1) return exato[0].getId();
+  if (achou.length === 1) return achou[0].getId();
+  if (!achou.length) throw new Error('Não achei nenhuma planilha com "' + q + '" no nome no seu Drive.');
+  throw new Error('Achei ' + achou.length + ' planilhas com esse nome: ' + achou.slice(0, 5).map(function (f) { return '"' + f.getName() + '"'; }).join(', ') + '. Escreva o nome completo.');
+}
 function sisNomeObra_(ss) {
   var n = ''; try { n = String(ss.getSheetByName('Resumo').getRange('B2').getDisplayValue() || ''); } catch (e) {}
   return n || ss.getName();
@@ -436,7 +448,7 @@ function sisObras() {
 
 /** Cadastra uma planilha de obra que já existe. */
 function sisObraCadastrar(link, resp) {
-  var id = sisIdDoLink_(link), ss;
+  var id = sisAcharPlanilha_(link), ss;
   try { ss = SpreadsheetApp.openById(id); } catch (e) { throw new Error('Não consegui abrir essa planilha. Confira o link e se ela está compartilhada com você.'); }
   if (!ss.getSheetByName('Resumo') || !ss.getSheetByName('Diário de Obra')) throw new Error('Essa planilha não parece ser do modelo de gerenciamento de obra (faltam as abas Resumo / Diário de Obra).');
   return sisComTrava_(function () {
