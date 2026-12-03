@@ -3367,13 +3367,15 @@ function poSemanas() {
 function poTelaApo() {
   var v = poVig(); if (!v) return '<div class="vazio"><b>Publique a linha de base primeiro</b>O apontamento usa as datas da revisão vigente.</div>';
   var ws = poSemanas(), fech = {}, ult = ''; PO.sem.forEach(function (s) { fech[s.si] = s; if (s.sf > ult) ult = s.sf; });
-  var aberta = ws.filter(function (w) { return !fech[w.si] && (!ult || w.si > ult); })[0];
+  var aberta = ws.filter(function (w) { return !fech[w.si] && (!ult || w.si > ult); })[0], inicial = !PO.sem.length;
+  if (inicial) { var atual = ws.filter(function (w) { return w.si <= PO.hoje && w.sf >= PO.hoje; })[0]; if (atual) aberta = atual; } // 1º apontamento: a semana de hoje, com tudo o que já devia ter começado
   if (!POSEM || !ws.some(function (w) { return w.si === POSEM; })) POSEM = aberta ? aberta.si : ws.length ? ws[ws.length - 1].si : '';
   var w = ws.filter(function (x) { return x.si === POSEM; })[0];
   var h = '<div class="barra nao-imprime"><label class="info">Semana <select onchange="POSEM=this.value;POAP={};POMSG=\'\';poDesenhar()">' + ws.map(function (x) {
     var st = fech[x.si] ? ' (fechada' + (fech[x.si].ppc != null ? ', PPC ' + Math.round(fech[x.si].ppc * 100) + '%' : '') + ')' : aberta && x.si === aberta.si ? ' (aberta para apontar)' : x.si > (aberta ? aberta.si : '') ? ' (futura)' : '';
     return '<option value="' + x.si + '"' + (x.si === POSEM ? ' selected' : '') + '>' + br(x.si) + ' a ' + br(x.sf) + st + '</option>'; }).join('') + '</select></label><span class="info">Atividades pelas datas da ' + esc(poNomeRev(v)) + ' (vigente).</span></div>';
   if (POMSG) h += '<div class="po-ok">' + POMSG + '</div>';
+  if (inicial && aberta && POSEM === aberta.si) h += '<div class="po-ok"><b>Apontamento inicial.</b> Informe a situação real de hoje de tudo o que já devia ter começado: o que foi concluído (com início e término reais), o que está em andamento (com o início real) e o que ainda não começou (com o motivo). Daqui para frente, uma semana por vez.</div>';
   if (!w) return h;
   if (fech[w.si]) {
     var ap = PO.apo.filter(function (x) { return x.si === w.si; }), s = fech[w.si];
@@ -3389,12 +3391,18 @@ function poTelaApo() {
     var pr = pg.p[a.id] || {}, x = POAP[a.id] || (POAP[a.id] = { st: pr.st === 'a' ? 'Em andamento' : 'Não iniciada', ini: pr.i || '', fim: '', mot: '', txt: '' }), atr = R.S[a.id] < w.si && !pr.st;
     return '<tr><td><b>' + esc(a.n) + '</b><br><span class="info">' + esc([a.etapa, a.local].filter(Boolean).join(' · ')) + '</span>' + (atr ? ' <span class="po-v m">início atrasado</span>' : '') + '</td><td>' + br(R.S[a.id]) + ' → ' + br(R.F[a.id]) + '</td><td>' + br(PV.S[a.id]) + ' → ' + br(PV.F[a.id]) + '</td>' +
       '<td><select aria-label="Status" onchange="POAP[' + a.id + '].st=this.value;if(this.value!==\'Concluída\')POAP[' + a.id + '].fim=\'\';poDesenhar()">' + ['Não iniciada', 'Em andamento', 'Concluída'].map(function (s) { return '<option' + (x.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
-      '<td><input type="date" aria-label="Início real" value="' + esc(x.ini) + '"' + (x.st === 'Não iniciada' ? ' disabled' : '') + ' onchange="POAP[' + a.id + '].ini=this.value"></td>' +
-      '<td><input type="date" aria-label="Término real" value="' + esc(x.fim) + '"' + (x.st !== 'Concluída' ? ' disabled title="Só quando concluída"' : '') + ' onchange="POAP[' + a.id + '].fim=this.value"></td>' +
+      '<td><input type="date" aria-label="Início real" value="' + esc(x.ini) + '" onchange="poApData(' + a.id + ',\'ini\',this.value)"></td>' +
+      '<td><input type="date" aria-label="Término real" value="' + esc(x.fim) + '" title="Preencha só quando concluída" onchange="poApData(' + a.id + ',\'fim\',this.value)"></td>' +
       '<td>' + (x.st === 'Não iniciada' ? '<select aria-label="Motivo" onchange="POAP[' + a.id + '].mot=this.value"><option value="">' + (R.S[a.id] <= w.sf ? 'Motivo (obrigatório)…' : 'Motivo…') + '</option>' + PO_MOT.map(function (m) { return '<option' + (x.mot === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><textarea rows="1" placeholder="Detalhe" aria-label="Justificativa" onchange="POAP[' + a.id + '].txt=this.value">' + esc(x.txt) + '</textarea>' : '<span class="info">—</span>') + '</td></tr>';
   }).join('') : '<tr><td colspan="7" class="info">Nenhuma atividade prevista ou em andamento nesta semana.</td></tr>') + '</tbody></table></div>';
   if (PO.edita) h += '<div class="barra nao-imprime"><button class="btn" onclick="poFechar()">Fechar semana e recalcular</button><span id="poErr" style="color:var(--verm)"></span></div>';
   return h;
+}
+function poApData(id, c, v) { // digitar a data já ajusta a situação
+  var x = POAP[id]; x[c] = v;
+  if (c === 'ini') { if (v && x.st === 'Não iniciada') x.st = 'Em andamento'; if (!v && x.st !== 'Não iniciada') { x.st = 'Não iniciada'; x.fim = ''; } }
+  if (c === 'fim') { if (v) x.st = 'Concluída'; else if (x.st === 'Concluída') x.st = 'Em andamento'; }
+  poDesenhar();
 }
 function poFechar() {
   var v = poVig(), ws = poSemanas(), w = ws.filter(function (x) { return x.si === POSEM; })[0], R = poRes(v.rev), err = el('poErr'), itens = [], lista = (PO.atv[v.rev] || []);
