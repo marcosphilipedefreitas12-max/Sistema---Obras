@@ -3083,7 +3083,7 @@ function vObras(forcar) {
       '<li>A diretoria recebe acesso a todas e vê todas aqui.</li>' +
       '<li>"Nova obra" copia o Modelo para o seu Drive, já com o nome, e compartilha com os e-mails que você informar.</li>' +
       '<li>"Tirar da lista" não apaga a planilha.</li></ol>' +
-      (r.temModelo ? '' : '<div class="leg">Para criar obras novas, primeiro informe o link da planilha Modelo em "+ Nova obra".</div>') + '</details></div>';
+      '<div class="leg">"Nova obra" usa sempre a planilha Modelo_Gerenciamento_Obra (achada no Drive na primeira vez e guardada).</div>' + '</details></div>';
     el('main').innerHTML = h; window.scrollTo(0, 0);
   };
   el('main').innerHTML = '<div class="vazio"><b>Procurando suas obras…</b></div>'; el('lado').innerHTML = '';
@@ -3105,15 +3105,16 @@ function cadastrarObra() {
 function formNovaObra() {
   var semModelo = OBRAS && !OBRAS.temModelo;
   abrirGaveta('<header><h2>Nova obra</h2><div class="info">Copia a planilha Modelo e já deixa pronta para lançar</div></header><div class="conteudo">' +
-    (semModelo ? campo('Link da planilha Modelo (só na primeira vez)', '<input id="oMod" placeholder="https://docs.google.com/spreadsheets/d/...">', 'A planilha em branco (Modelo_Gerenciamento_Obra) convertida para Planilhas Google. Fica guardado para as próximas obras.') : '') +
+    (semModelo ? '<p class="info">O sistema usa a planilha <b>Modelo_Gerenciamento_Obra</b> do seu Drive como base — não precisa colar link.</p>' : '') +
     campo('Nome da obra (obrigatório)', '<input id="oNome" placeholder="Ex.: Residencial Bela Vista">', 'Vai para o Resumo da planilha e para a lista de obras.') +
     campo('E-mails do engenheiro e da equipe', '<textarea id="oMails" placeholder="engenheiro@empresa.com, mestre@empresa.com"></textarea>', 'Recebem acesso de Editor a esta obra (e um e-mail do Google avisando). Separe por vírgula. Você também pode compartilhar depois pela planilha.') +
     '<p class="info">A planilha nova fica no seu Google Drive. Depois de criada, preencha a aba Resumo (datas, orçamento etc.).</p>' +
+    '<details><summary class="info">Usar outra planilha como Modelo</summary>' + campo('Link do Modelo (opcional)', '<input id="oMod" placeholder="https://docs.google.com/spreadsheets/d/...">', 'Só se quiser trocar o Modelo. Fica guardado para as próximas obras.') + '</details>' +
     '</div><footer><span style="flex:1"></span><button class="btn sec" onclick="fecharGaveta()">Cancelar</button><button class="btn" onclick="novaObra()">Criar obra</button></footer>');
 }
 function novaObra() {
   var nome = el('oNome').value.trim(); if (!nome) return aviso('Escreva o nome da obra.');
-  var passo = el('oMod') ? chamar('sisModeloDefinir', el('oMod').value.trim()) : Promise.resolve();
+  var passo = el('oMod') && el('oMod').value.trim() ? chamar('sisModeloDefinir', el('oMod').value.trim()) : Promise.resolve();
   passo.then(function () { aviso('Criando a obra… pode levar até 1 minuto.', 60000); return chamar('sisObraNova', nome, el('oMails').value); })
     .then(function () { fecharGaveta(); aviso('Obra "' + nome + '" criada.'); vObras(true); }).catch(function () {});
 }
