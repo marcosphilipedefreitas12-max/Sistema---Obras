@@ -66,6 +66,14 @@ var SIS_MODULOS = [
              'Informe local, equipe, quantidade e o que precisa antes (restrição). Restrição não resolvida aparece com ⚠.',
              'Durante a semana: marque quando a restrição for resolvida.', 'Sexta: "Concluída?" S, Parcial ou N; se não, escolha o motivo. O PPC da semana é calculado na hora.',
              '"Copiar o que não foi concluído" leva para a semana seguinte as atividades que ficaram para trás.'] },
+  { id: 'planobra', grupo: 'plan', aba: 'Plano – Revisões', tipo: 'plano', criar: true, titulo: 'Planejamento da obra',
+    serve: 'Linha de base, replanejamentos e apontamento semanal: a obra inteira ligada por predecessoras, recalculada a cada semana fechada e comparada com a base e com as revisões.',
+    quando: 'No início da obra (linha de base), no início de cada mês (replanejamento) e toda sexta (apontamento da semana).',
+    passos: ['Planejar: cadastre as atividades com duração (dias úteis) e predecessoras. Ex.: "3TI+2" = começa 2 dias úteis depois do fim da 3; "4II" = começa junto com a 4; "5TT" = termina junto com a 5; "2IT+1" = termina 1 dia depois do início da 2.',
+             'Publique a primeira versão como linha de base: ela fica congelada para sempre como referência.',
+             'Apontamento: escolha a semana, informe o status de cada atividade (início real; término só quando concluída; motivo quando não iniciou) e feche a semana. A obra é recalculada pelas ligações da revisão vigente.',
+             'Replanejamento (início do mês): parte da revisão vigente com o que já foi apontado; mude durações e ligações e publique a nova revisão.',
+             'Comparação: término da obra e de cada atividade contra a linha de base e contra qualquer revisão, PPC das semanas e motivos.'] },
   { id: 'cronograma', grupo: 'plan', aba: 'Cronograma', tipo: 'tabela', hdr: 6, ini: 7, fim: 67, chave: 'C', ult: 'N', linha: true,
     mostrar: ['A', 'B', 'C', 'D', 'H', 'I', 'J', 'K', 'L'],
     serve: 'Todas as atividades da obra, com dependências, duração, datas e % concluído.',
@@ -1624,4 +1632,113 @@ function sisConcretoPreparar() {
     SpreadsheetApp.flush();
   }
   return sisAbaLer('concreto');
+}
+
+/* ---------------------------------------------------------------- PLANEJAMENTO DA OBRA: BASE, REVISÕES E APONTAMENTOS */
+/* Abas criadas pelo sistema. Revisão 0 = linha de base (congelada); a maior revisão publicada = vigente; "R" = rascunho.
+   O cálculo (dias úteis, feriados, ligações TI/II/TT/IT com latência) é feito na tela; aqui só se guarda. */
+var SIS_PO = {
+  rev: ['Plano – Revisões', ['Revisão', 'Nome', 'Situação', 'Publicada em', 'Início da obra', 'Data de corte', 'Término previsto', 'Atividades', 'Por', 'Observação']],
+  atv: ['Plano – Atividades', ['Revisão', 'ID', 'Etapa', 'Atividade', 'Local', 'Equipe', 'Duração (dias úteis)', 'Predecessoras', 'Não começar antes de', 'Início', 'Término']],
+  apo: ['Plano – Apontamentos', ['Semana (início)', 'Semana (fim)', 'ID', 'Atividade', 'Status', 'Início real', 'Término real', 'Motivo', 'Justificativa', 'Revisão', 'Por', 'Lançado em']],
+  sem: ['Plano – Semanas', ['Semana (início)', 'Semana (fim)', 'Fechada em', 'Por', 'Revisão', 'Previstas p/ terminar', 'Concluídas', 'PPC', 'Término previsto da obra']]
+};
+function sisPoAba_(k, criar) {
+  var ss = sisSS_(), d = SIS_PO[k], sh = ss.getSheetByName(d[0]);
+  if (!sh && criar) {
+    sh = ss.insertSheet(d[0]); sh.getRange(1, 1, 1, d[1].length).setValues([d[1]]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff'); sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, d[1].length).setNumberFormat('@');
+  }
+  return sh;
+}
+function sisPoLer_(k) {
+  var sh = sisPoAba_(k, false); if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, SIS_PO[k][1].length).getValues().map(function (r) { return r.map(function (v) { return v instanceof Date ? sisIso_(v) : v; }); });
+}
+function sisPoEscrever_(k, linhas) { // reescreve a aba inteira (dados), mantendo o cabeçalho
+  var sh = sisPoAba_(k, true), n = SIS_PO[k][1].length;
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, n).clearContent();
+  if (linhas.length) sh.getRange(2, 1, linhas.length, n).setValues(linhas);
+}
+function sisPoAppend_(k, linhas) { var sh = sisPoAba_(k, true); if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, SIS_PO[k][1].length).setValues(linhas); }
+function sisPoAgora_() { return Utilities.formatDate(new Date(), sisTz_(), 'yyyy-MM-dd HH:mm'); }
+/** Tudo do plano: revisões, atividades de cada revisão, apontamentos e semanas fechadas. */
+function sisPlano() {
+  var revs = sisPoLer_('rev').filter(function (r) { return String(r[0]) !== ''; }).map(function (r) {
+    return { rev: String(r[0]), nome: String(r[1]), sit: String(r[2]), data: String(r[3]), inicio: String(r[4]).slice(0, 10), corte: String(r[5]).slice(0, 10), fim: String(r[6]).slice(0, 10), n: r[7], por: String(r[8]), obs: String(r[9]) };
+  });
+  var atv = {};
+  sisPoLer_('atv').forEach(function (r) {
+    if (String(r[0]) === '' || String(r[1]) === '') return;
+    (atv[String(r[0])] = atv[String(r[0])] || []).push({ id: Number(r[1]), etapa: String(r[2]), n: String(r[3]), local: String(r[4]), equipe: String(r[5]), dur: Number(r[6]) || 0, p: String(r[7]),
+      nao: String(r[8]).slice(0, 10), ini: String(r[9]).slice(0, 10), fim: String(r[10]).slice(0, 10) });
+  });
+  var apo = sisPoLer_('apo').filter(function (r) { return r[2] !== ''; }).map(function (r) {
+    return { si: String(r[0]).slice(0, 10), sf: String(r[1]).slice(0, 10), id: Number(r[2]), n: String(r[3]), st: String(r[4]), ini: String(r[5]).slice(0, 10), fim: String(r[6]).slice(0, 10), mot: String(r[7]), txt: String(r[8]), rev: String(r[9]), por: String(r[10]), em: String(r[11]) };
+  });
+  var sem = sisPoLer_('sem').filter(function (r) { return r[0] !== ''; }).map(function (r) {
+    return { si: String(r[0]).slice(0, 10), sf: String(r[1]).slice(0, 10), em: String(r[2]), por: String(r[3]), rev: String(r[4]), prev: Number(r[5]) || 0, conc: Number(r[6]) || 0, ppc: r[7] === '' ? null : Number(r[7]), fim: String(r[8]).slice(0, 10) };
+  });
+  var pm = sisPermissoes_();
+  return { hoje: sisIso_(new Date()), feriados: Object.keys(sisFeriados_()), revs: revs, atv: atv, apo: apo, sem: sem, edita: pm.perfil === 'Administrador' || pm.perfil === 'Engenheiro' };
+}
+function sisPoLinhasAtv_(rev, lista) {
+  return lista.map(function (a) {
+    return [String(rev), Number(a.id), String(a.etapa || ''), String(a.n || '').trim(), String(a.local || ''), String(a.equipe || ''), Number(a.dur) || 0, String(a.p || ''), String(a.nao || ''), String(a.ini || ''), String(a.fim || '')];
+  });
+}
+function sisPoValidar_(lista) {
+  if (!lista || !lista.length) throw new Error('Cadastre ao menos uma atividade.');
+  var ids = {};
+  lista.forEach(function (a) {
+    if (!String(a.n || '').trim()) throw new Error('Há atividade sem nome (ID ' + a.id + ').');
+    if (!(a.id > 0) || ids[a.id]) throw new Error('ID repetido ou inválido: ' + a.id + '.'); ids[a.id] = 1;
+    if (!(Number(a.dur) >= 0)) throw new Error('Duração inválida em "' + a.n + '".');
+  });
+}
+/** Guarda o rascunho (planejamento ou replanejamento em andamento). */
+function sisPlanoRascunho(inicio, lista) {
+  return sisComTrava_(function () {
+    if (lista && lista.length) sisPoValidar_(lista); else lista = []; // lista vazia = descartar o rascunho
+    var atv = sisPoLer_('atv').filter(function (r) { return String(r[0]) !== 'R'; }).concat(sisPoLinhasAtv_('R', lista));
+    sisPoEscrever_('atv', atv);
+    var revs = sisPoLer_('rev').filter(function (r) { return String(r[0]) !== 'R'; });
+    if (lista.length) revs.push(['R', 'Rascunho', 'Rascunho', sisPoAgora_(), inicio || '', '', '', lista.length, sisUsuario_(), '']);
+    sisPoEscrever_('rev', revs);
+    return sisPlano();
+  });
+}
+/** Publica o rascunho: a 1ª publicação vira a linha de base (revisão 0); as seguintes, revisões 1, 2, 3… (a maior é a vigente). */
+function sisPlanoPublicar(nome, obs, inicio, corte, fim, lista) {
+  return sisComTrava_(function () {
+    sisPoValidar_(lista);
+    var revs = sisPoLer_('rev').filter(function (r) { return String(r[0]) !== 'R' && String(r[0]) !== ''; });
+    var nums = revs.map(function (r) { return Number(r[0]); }).filter(function (x) { return !isNaN(x); });
+    var nv = nums.length ? Math.max.apply(null, nums) + 1 : 0;
+    revs.forEach(function (r) { if (r[2] === 'Vigente') r[2] = 'Substituída'; });
+    revs.push([String(nv), String(nome || (nv ? 'Revisão ' + nv : 'Linha de base')).trim(), nv ? 'Vigente' : 'Linha de base', sisPoAgora_(), inicio || '', corte || '', fim || '', lista.length, sisUsuario_(), String(obs || '')]);
+    if (nv === 0) revs[revs.length - 1][2] = 'Linha de base';
+    sisPoEscrever_('rev', revs);
+    var atv = sisPoLer_('atv').filter(function (r) { return String(r[0]) !== 'R'; }).concat(sisPoLinhasAtv_(nv, lista));
+    sisPoEscrever_('atv', atv);
+    return sisPlano();
+  });
+}
+/** Fecha uma semana de apontamentos. Só a semana seguinte à última fechada (ou a 1ª da obra). */
+function sisPlanoFechar(si, sf, rev, itens, prev, conc, fimPrev) {
+  return sisComTrava_(function () {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(si) || !/^\d{4}-\d{2}-\d{2}$/.test(sf)) throw new Error('Semana inválida.');
+    var sem = sisPoLer_('sem');
+    if (sem.some(function (r) { return String(r[0]).slice(0, 10) === si; })) throw new Error('Esta semana já foi fechada.');
+    var ult = sem.map(function (r) { return String(r[1]).slice(0, 10); }).sort().pop();
+    if (ult && si <= ult) throw new Error('Feche as semanas em ordem: a última fechada termina em ' + ult + '.');
+    var por = sisUsuario_(), em = sisPoAgora_();
+    sisPoAppend_('apo', (itens || []).map(function (x) {
+      if (x.st !== 'Não iniciada' && !x.ini) throw new Error('Falta o início real de "' + x.n + '".');
+      if (x.st === 'Concluída' && !x.fim) throw new Error('Falta o término real de "' + x.n + '".');
+      return [si, sf, Number(x.id), String(x.n), String(x.st), x.st === 'Não iniciada' ? '' : String(x.ini), x.st === 'Concluída' ? String(x.fim) : '', String(x.mot || ''), String(x.txt || ''), String(rev), por, em];
+    }));
+    sisPoAppend_('sem', [[si, sf, em, por, String(rev), Number(prev) || 0, Number(conc) || 0, prev ? Math.round(conc / prev * 1000) / 1000 : '', fimPrev || '']]);
+    return sisPlano();
+  });
 }

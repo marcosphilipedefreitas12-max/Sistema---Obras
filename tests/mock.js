@@ -270,6 +270,16 @@ window.SIS_MOCK = (function () {
     if (fn === 'sisFotoEnviar') return { pasta: 'https://drive.google.com/drive/folders/EXEMPLO', foto: { id: 'X' + (n++), nome: args[3], url: '#' } };
     if (fn === 'sisPerfis') return { lista: PERFIS, dono: 'usuario@exemplo.com', compartilhados: ['mestre@exemplo.com'], perfis: ['Administrador', 'Engenheiro', 'Encarregado', 'Consulta'], desc: { Administrador: 'Tudo.', Engenheiro: 'Tudo menos perfis.', Encarregado: 'Dia a dia, sem custos.', Consulta: 'Só vê.' } };
     if (fn === 'sisPerfisSalvar') { PERFIS = a; return SIS_MOCK('sisPerfis', []); }
+    if (/^sisPlano/.test(fn)) { // planejamento da obra: guarda em memória como o servidor guarda nas abas
+      var PS = st.po || (st.po = { revs: [], atv: {}, apo: [], sem: [] }), agora = st.hoje + ' 10:00';
+      var plano = function () { return JSON.parse(JSON.stringify({ hoje: st.hoje, feriados: ['2026-11-20', '2026-12-25', '2027-01-01'], revs: PS.revs, atv: PS.atv, apo: PS.apo, sem: PS.sem, edita: true })); };
+      if (fn === 'sisPlanoRascunho') { PS.revs = PS.revs.filter(function (r) { return r.rev !== 'R'; }); delete PS.atv.R; if (args[1].length) { PS.atv.R = args[1]; PS.revs.push({ rev: 'R', nome: 'Rascunho', sit: 'Rascunho', data: agora, inicio: a, corte: '', fim: '', n: args[1].length, por: 'usuario', obs: '' }); } }
+      if (fn === 'sisPlanoPublicar') { var nv = PS.revs.filter(function (r) { return r.rev !== 'R'; }).length; PS.revs = PS.revs.filter(function (r) { return r.rev !== 'R'; }); delete PS.atv.R; PS.revs.forEach(function (r) { if (r.sit === 'Vigente') r.sit = 'Substituída'; });
+        PS.revs.push({ rev: String(nv), nome: a, sit: nv ? 'Vigente' : 'Linha de base', data: agora, inicio: args[2], corte: args[3], fim: args[4], n: args[5].length, por: 'usuario', obs: args[1] }); PS.atv[String(nv)] = args[5]; }
+      if (fn === 'sisPlanoFechar') { args[3].forEach(function (x) { PS.apo.push({ si: a, sf: args[1], id: x.id, n: x.n, st: x.st, ini: x.st === 'Não iniciada' ? '' : x.ini, fim: x.st === 'Concluída' ? x.fim : '', mot: x.mot, txt: x.txt, rev: args[2], por: 'usuario', em: agora }); });
+        PS.sem.push({ si: a, sf: args[1], em: agora, por: 'usuario', rev: args[2], prev: args[4], conc: args[5], ppc: args[4] ? args[5] / args[4] : null, fim: args[6] }); }
+      return plano();
+    }
     if (fn === 'sisCarregar') {
       r.config = sisConfig_(); r.atalhos = st.atalhos || null;
       r.permissoes = { perfil: 'Administrador', descricao: 'Tudo.', grava: true, apaga: true, custos: true, admin: true, modulos: r.config.modulos.map(function (m) { return m.id; }) };
