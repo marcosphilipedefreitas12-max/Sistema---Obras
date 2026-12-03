@@ -644,6 +644,19 @@
   .po-boxcab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .po-boxcab .abas-pres { margin-bottom: 0; }
   .po-bar.s { grid-template-columns: minmax(60px, 1fr) 44px; margin: 0; min-width: 140px; }
+  .po-gr td { background: var(--cab); font-weight: 600; }
+  .po-gr.n2 td { background: var(--hover); font-weight: 500; }
+  .po-gn { white-space: nowrap; }
+  .po-gr.n2 .po-gn { padding-left: 22px; }
+  .po-at.n2 > td:first-child { padding-left: 22px; } .po-at.n3 > td:first-child { padding-left: 36px; }
+  .po-tg { border: 0; background: none; cursor: pointer; font-size: 13px; width: 20px; color: var(--tinta); padding: 0; }
+  .po-tg:focus-visible { outline: 2px solid var(--sinal); }
+  .po-cod { font-size: 11px; color: var(--aco); }
+  .po-vis { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+  .po-vis .on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .po-gl.po-ggr > span { font-weight: 600; } .po-gl.po-ggr.n2 > span { font-weight: 500; padding-left: 12px; }
+  .po-gl.n2 > span { padding-left: 12px; } .po-gl.n3 > span { padding-left: 24px; }
+  .po-gl.po-ggr > div i { height: 7px; }
   .po-revs { margin: 0; padding-left: 18px; font-size: 13px; } .po-revs li { margin: 4px 0; }
   @media (max-width: 600px) { .po-abas, .po-boxcab .abas-pres { display: flex; flex-wrap: wrap; } .po-abas button, .po-boxcab .abas-pres button { flex: 1 1 45%; border-left: 0 !important; border-bottom: 1px solid var(--linha); } .po-fil input:not([type=checkbox]) { min-width: 0; width: 100%; } .po-bar { grid-template-columns: 110px 1fr 26px; } .po-gc, .po-gl { grid-template-columns: 110px minmax(200px, 1fr); } }
   .cc-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: var(--st); color: var(--st-t); white-space: nowrap; }
@@ -3255,7 +3268,9 @@ function poFiltroBarra(lista, r, n) {
   var nc = r && r.crit ? Object.keys(r.crit).length : 0;
   return '<div class="barra nao-imprime po-fil"><label class="info">Etapa <select onchange="POF.etapa=this.value;poDesenhar()"><option value="">Todas</option>' + et.map(function (e) { return '<option' + (POF.etapa === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label>' +
     '<label class="info">Buscar <input id="poBusca" value="' + esc(POF.q) + '" placeholder="código, serviço, pavimento…" oninput="POF.q=this.value;clearTimeout(poFiltroBarra.t);poFiltroBarra.t=setTimeout(function(){poDesenhar();manterFoco(\'#poBusca\')},250)"></label>' +
-    '<label class="info"><input type="checkbox" style="width:auto"' + (POF.crit ? ' checked' : '') + ' onchange="POF.crit=this.checked;poDesenhar()"> Só caminho crítico (' + nc + ')</label><span class="info">' + n + ' de ' + lista.length + ' atividade(s)</span></div>';
+    '<label class="info"><input type="checkbox" style="width:auto"' + (POF.crit ? ' checked' : '') + ' onchange="POF.crit=this.checked;poDesenhar()"> Só caminho crítico (' + nc + ')</label><span class="info">' + n + ' de ' + lista.length + ' atividade(s)</span>' +
+    '<span class="po-vis"><button class="btn sec peq' + (POVIS === 'arvore' ? ' on' : '') + '" onclick="POVIS=\'arvore\';poDesenhar()">Por etapas</button><button class="btn sec peq' + (POVIS === 'lista' ? ' on' : '') + '" onclick="POVIS=\'lista\';poDesenhar()">Lista</button>' +
+    (POVIS === 'arvore' ? '<button class="btn sec peq" onclick="poAbrirTudo(false)" title="Mostrar só as etapas">Recolher tudo</button><button class="btn sec peq" onclick="poAbrirTudo(true,1)" title="Etapas e subetapas">Até subetapas</button><button class="btn sec peq" onclick="poAbrirTudo(true)">Expandir tudo</button>' : '') + '</span></div>';
 }
 /* ---------- planejar / replanejar */
 function poTelaPlan() {
@@ -3267,7 +3282,7 @@ function poTelaPlan() {
     return '<div class="po-kpi"><div><small>Revisão vigente</small><b>' + esc(poNomeRev(v)) + '</b><span>' + esc(v.nome) + ' · ' + esc(v.data.slice(0, 10).split('-').reverse().join('/')) + '</span></div><div><small>Término (revisão)</small><b>' + br(v.fim) + '</b></div>' +
       '<div><small>Término previsto com apontamentos</small><b>' + br(pv.fim) + '</b>' + poVar(pv.fim, v.fim) + '</div><div><small>Linha de base</small><b>' + br(base.fim) + '</b>' + poVar(pv.fim, base.fim) + '</div></div>' +
       (PO.edita ? '<div class="barra nao-imprime"><button class="btn" onclick="poNovo()">Novo replanejamento (Rev. ' + (Number(v.rev) + 1) + ')</button><span class="info">Parte da ' + esc(poNomeRev(v)) + ' e do que já foi apontado.</span></div>' : '') +
-      (function () { var ll = l.map(poLimpa), fl = poFiltrar(ll, pv); return poPrazoVig(pv) + poFiltroBarra(ll, pv, fl.length) + poTabela(fl, { S: poMap(l, 'ini'), F: poMap(l, 'fim'), folga: pv.folga, crit: pv.crit }, false) + poGantt(fl.map(function (x) { return x.a; }), [{ k: 'b', r: poRes('0') }, { k: 'r', r: { S: poMap(l, 'ini'), F: poMap(l, 'fim') } }, { k: 'p', r: pv }], pv); })();
+      (function () { var ll = l.map(poLimpa), fl = poFiltrar(ll, pv); return poPrazoVig(pv) + poFiltroBarra(ll, pv, fl.length) + poTabela(fl, { S: poMap(l, 'ini'), F: poMap(l, 'fim'), folga: pv.folga, crit: pv.crit }, false) + poGantt(null, [{ k: 'b', r: poRes('0') }, { k: 'r', r: { S: poMap(l, 'ini'), F: poMap(l, 'fim') } }, { k: 'p', r: pv }], pv, fl); })();
   }
   var pg = poProg(), r = poCalc(PODR.lista, v ? pg.p : null, v ? pg.corte : '', PODR.inicio), ehBase = !v;
   var h = '<div class="po-cab"><div><b>' + (ehBase ? 'Linha de base (rascunho)' : 'Rev. ' + (Number(v.rev) + 1) + ' (rascunho) — parte da ' + esc(poNomeRev(v))) + '</b><span class="info">' + PODR.lista.length + ' atividade(s)' + (PODR.salvo ? ' · rascunho salvo' : ' · <b style="color:var(--ambar)">alterações não salvas</b>') + (!ehBase && pg.corte ? ' · apontamentos até ' + br(pg.corte) : '') + '</span></div>' +
@@ -3280,33 +3295,68 @@ function poTelaPlan() {
   if (PO.edita) h += '<div class="barra nao-imprime"><button class="btn sec" onclick="poAdd()">+ Atividade</button><button class="btn sec" onclick="poColarAbrir()">Colar lista</button><span style="flex:1"></span>' +
     '<button class="btn sec" onclick="poSalvar()">Salvar rascunho</button><button class="btn sec" onclick="poDescartar()">Descartar</button><button class="btn" onclick="poPublicarAbrir()"' + (r.erros.length ? ' disabled title="Corrija os erros antes"' : '') + '>' + (ehBase ? 'Publicar linha de base' : 'Publicar Rev. ' + (Number(v.rev) + 1)) + '</button></div>';
   h += '<div id="poPub"></div><div class="po-leg"><b>Predecessoras:</b> ' + Object.keys(PO_TIPO).map(function (k) { return '<code>' + k + '</code> ' + PO_TIPO[k]; }).join(' · ') + ' · <code>+N</code>/<code>−N</code> latência em dias úteis. Ex.: <code>3TI+2; 5II</code>. Vazio = começa no início da obra (ou na data "não antes de").</div>';
-  h += poGantt(fl.map(function (x) { return x.a; }), [v ? { k: 'b', r: poRes('0') } : null, { k: 'p', r: r }].filter(Boolean), r);
+  h += poGantt(null, [v ? { k: 'b', r: poRes('0') } : null, { k: 'p', r: r }].filter(Boolean), r, fl);
   return h;
 }
+/* árvore (EAP): Etapa → Subetapa → Atividade, com grupos recolhíveis */
+var POVIS = 'arvore', POX = (function () { try { return JSON.parse(localStorage.getItem('sis_po_x') || '{}'); } catch (e) { return {}; } })();
+function poNiv(a) { var e = String(a.etapa || 'Sem etapa'), i = e.indexOf(' — '); return i > 0 ? [e.slice(0, i), e.slice(i + 3)] : [e, a.local || 'Geral']; }
+function poAbrir(k, v) { if (v === undefined) v = !POX[k]; if (v) POX[k] = 1; else delete POX[k]; try { localStorage.setItem('sis_po_x', JSON.stringify(POX)); } catch (e) {} poDesenhar(); }
+function poAbrirTudo(v, nivel) { if (!v) POX = {}; else (poAbrirTudo.chaves || []).forEach(function (k) { if (!nivel || k.split('|').length <= nivel) POX[k] = 1; }); try { localStorage.setItem('sis_po_x', JSON.stringify(POX)); } catch (e) {} poDesenhar(); }
+function poArvore(itens, r) {
+  var g = [], m = {}, filtro = POF.etapa || POF.q || POF.crit, chaves = [];
+  itens.forEach(function (x) {
+    var nv = poNiv(x.a), k1 = nv[0], k2 = nv[0] + '|' + nv[1];
+    if (!m[k1]) { m[k1] = { k: k1, nome: nv[0], subs: [], ms: {}, ids: [] }; g.push(m[k1]); chaves.push(k1); }
+    var G = m[k1]; if (!G.ms[k2]) { G.ms[k2] = { k: k2, nome: nv[1], itens: [], ids: [] }; G.subs.push(G.ms[k2]); chaves.push(k2); }
+    G.ms[k2].itens.push(x); G.ms[k2].ids.push(x.a.id); G.ids.push(x.a.id);
+  });
+  poAbrirTudo.chaves = chaves;
+  var out = [];
+  g.forEach(function (G, i) {
+    var a1 = filtro || POX[G.k], c1 = String(i + 1);
+    out.push({ t: 'g', nivel: 1, k: G.k, cod: c1, nome: G.nome, ids: G.ids, aberto: a1, n: G.ids.length });
+    if (!a1) return;
+    var unico = G.subs.length === 1; // etapa sem subdivisão: atividades direto
+    G.subs.forEach(function (S, j) {
+      var a2 = filtro || POX[S.k] || unico, c2 = c1 + '.' + (j + 1);
+      if (!unico) out.push({ t: 'g', nivel: 2, k: S.k, cod: c2, nome: S.nome, ids: S.ids, aberto: a2, n: S.ids.length });
+      if (a2) S.itens.forEach(function (x, q) { out.push({ t: 'a', x: x, cod: (unico ? c1 : c2) + '.' + (q + 1), nivel: unico ? 2 : 3 }); });
+    });
+  });
+  return out;
+}
+function poRes2(ids, r) { var s = '', f = '', fo, cr = false; ids.forEach(function (id) { var a = r.S[id], b = r.F[id]; if (a && (!s || a < s)) s = a; if (b && (!f || b > f)) f = b; if (r.folga && r.folga[id] !== undefined && (fo === undefined || r.folga[id] < fo)) fo = r.folga[id]; if (r.crit && r.crit[id]) cr = true; }); return { S: s, F: f, folga: fo, crit: cr, dur: s && f ? poI(f) - poI(s) + 1 : '' }; }
+function poFolgaTag(fo) { return fo === undefined ? '' : fo < 0 ? '<span class="po-v m" title="Passa do prazo">' + fo + ' d</span>' : fo === 0 ? '<span class="po-v m" title="Caminho crítico: qualquer atraso empurra a obra ou o prazo">crítica</span>' : fo <= 5 ? '<span class="po-v a" title="Pouca folga">' + fo + ' d</span>' : fo + ' d'; }
+function poGrupoCel(n, cols) { return '<td colspan="' + cols + '" class="po-gn"><button class="po-tg" aria-expanded="' + !!n.aberto + '" onclick="poAbrir(\'' + esc(n.k).replace(/'/g, '\\\'') + '\')">' + (n.aberto ? '▾' : '▸') + '</button><b>' + n.cod + '</b> ' + esc(n.nome) + ' <span class="info">(' + n.n + ')</span></td>'; }
+function poNos(itens, r) { return POVIS === 'lista' ? itens.map(function (x) { return { t: 'a', x: x, nivel: 0 }; }) : poArvore(itens, r); }
 function poTabela(itens, r, edit, rv, rb, prog) {
-  var ro = !edit || !PO.edita, MAX = 400, mais = itens.length > MAX ? itens.length - MAX : 0;
+  var ro = !edit || !PO.edita, MAX = 400, nos = poNos(itens, r), mais = nos.length > MAX ? nos.length - MAX : 0;
   return '<div class="tabela po-t"><table><thead><tr><th>ID</th><th>Etapa</th><th>Atividade</th><th>Local</th><th>Equipe</th><th>Dur.</th><th>Predecessoras</th><th>Não antes de</th><th>Início</th><th>Término</th><th title="Data limite (ex.: estrutura pronta pelo alvará). A folga passa a contar até ela.">Prazo</th><th title="Quantos dias úteis pode atrasar sem empurrar o fim da obra nem passar do prazo">Folga</th>' +
-    (rv ? '<th>vs ' + esc(poNomeRev(rv.rev)) + '</th><th>vs base</th>' : '') + (ro ? '' : '<th></th>') + '</tr></thead><tbody>' + (itens.length ? itens.slice(0, MAX).map(function (x) {
-      var a = x.a, k = x.k;
+    (rv ? '<th>vs ' + esc(poNomeRev(rv.rev)) + '</th><th>vs base</th>' : '') + (ro ? '' : '<th></th>') + '</tr></thead><tbody>' + (nos.length ? nos.slice(0, MAX).map(function (n) {
+      if (n.t === 'g') { var R = poRes2(n.ids, r), Rv = rv ? poRes2(n.ids, rv) : null, Rb = rb ? poRes2(n.ids, rb) : null;
+        return '<tr class="po-gr n' + n.nivel + (R.crit ? ' po-crit' : '') + '">' + poGrupoCel(n, 5) + '<td>' + R.dur + '</td><td></td><td></td><td>' + br(R.S) + '</td><td>' + br(R.F) + '</td><td></td><td>' + poFolgaTag(R.folga) + '</td>' + (rv ? '<td>' + poVar(R.F, Rv.F) + '</td><td>' + poVar(R.F, Rb && Rb.F) + '</td>' : '') + (ro ? '' : '<td></td>') + '</tr>'; }
+      var a = n.x.a, k = n.x.k;
       var f = function (campo, tipo, w) { return ro ? esc(a[campo] === 0 ? '0' : a[campo] || '') : '<input' + (tipo ? ' type="' + tipo + '"' : '') + ' value="' + esc(a[campo]) + '" style="width:' + w + '" aria-label="' + campo + '" onchange="poMud(' + k + ',\'' + campo + '\',this.value)">'; };
       var pr = prog && prog[a.id], fo = r.folga ? r.folga[a.id] : undefined;
-      return '<tr' + (r.crit && r.crit[a.id] ? ' class="po-crit"' : '') + '><td>' + a.id + '</td><td>' + f('etapa', '', '110px') + '</td><td>' + f('n', '', '260px') + (pr ? ' <span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '') + '</td><td>' + f('local', '', '90px') + '</td><td>' + f('equipe', '', '100px') + '</td><td>' + f('dur', 'number', '58px') + '</td><td>' + f('p', '', '110px') + '</td><td>' + f('nao', 'date', '130px') + '</td>' +
-        '<td>' + br(r.S[a.id]) + '</td><td>' + br(r.F[a.id]) + '</td><td>' + f('prazo', 'date', '130px') + '</td><td>' + (fo === undefined ? '' : fo < 0 ? '<span class="po-v m" title="Passa do prazo">' + fo + ' d</span>' : fo === 0 ? '<span class="po-v m" title="Caminho crítico: qualquer atraso empurra a obra ou o prazo">crítica</span>' : fo <= 5 ? '<span class="po-v a" title="Pouca folga">' + fo + ' d</span>' : fo + ' d') + '</td>' + (rv ? '<td>' + poVar(r.F[a.id], rv.F[a.id]) + '</td><td>' + poVar(r.F[a.id], rb && rb.F[a.id]) + '</td>' : '') +
+      return '<tr class="po-at n' + n.nivel + (r.crit && r.crit[a.id] ? ' po-crit' : '') + '"><td>' + (n.cod ? '<span class="po-cod">' + n.cod + '</span> ' : '') + a.id + '</td><td>' + f('etapa', '', '110px') + '</td><td>' + f('n', '', '260px') + (pr ? ' <span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '') + '</td><td>' + f('local', '', '90px') + '</td><td>' + f('equipe', '', '100px') + '</td><td>' + f('dur', 'number', '58px') + '</td><td>' + f('p', '', '110px') + '</td><td>' + f('nao', 'date', '130px') + '</td>' +
+        '<td>' + br(r.S[a.id]) + '</td><td>' + br(r.F[a.id]) + '</td><td>' + f('prazo', 'date', '130px') + '</td><td>' + poFolgaTag(fo) + '</td>' + (rv ? '<td>' + poVar(r.F[a.id], rv.F[a.id]) + '</td><td>' + poVar(r.F[a.id], rb && rb.F[a.id]) + '</td>' : '') +
         (ro ? '' : '<td><button class="btn sec peq" onclick="poDel(' + k + ')" aria-label="Remover ' + esc(a.n) + '">×</button></td>') + '</tr>';
-    }).join('') + (mais ? '<tr><td colspan="15" class="info">+ ' + mais + ' atividade(s) — use o filtro de etapa ou a busca para ver as demais.</td></tr>' : '') : '<tr><td colspan="15" class="info">Nenhuma atividade' + (POF.etapa || POF.q || POF.crit ? ' com esse filtro.' : ' ainda.') + '</td></tr>') + '</tbody></table></div>';
+    }).join('') + (mais ? '<tr><td colspan="15" class="info">+ ' + mais + ' linha(s) — recolha grupos, use o filtro de etapa ou a busca para ver as demais.</td></tr>' : '') : '<tr><td colspan="15" class="info">Nenhuma atividade' + (POF.etapa || POF.q || POF.crit ? ' com esse filtro.' : ' ainda.') + '</td></tr>') + '</tbody></table></div>';
 }
-function poGantt(lista, camadas, rc) {
-  if (!lista.length) return '';
-  lista = lista.slice(0, 400);
-  var all = [], ok = camadas.filter(function (c) { return c && c.r; });
-  ok.forEach(function (c) { lista.forEach(function (a) { if (c.r.S[a.id]) all.push(poI(c.r.S[a.id])), all.push(poI(c.r.F[a.id])); }); });
+function poGantt(lista, camadas, rc, itens) {
+  var nos = itens ? poNos(itens, rc || { S: {}, F: {} }) : lista.map(function (a) { return { t: 'a', x: { a: a } }; });
+  if (!nos.length) return '';
+  nos = nos.slice(0, 400);
+  var all = [], ok = camadas.filter(function (c) { return c && c.r; }), ids = function (n) { return n.t === 'g' ? n.ids : [n.x.a.id]; };
+  ok.forEach(function (c) { nos.forEach(function (n) { ids(n).forEach(function (id) { if (c.r.S[id]) all.push(poI(c.r.S[id]), poI(c.r.F[id])); }); }); });
   if (!all.length) return '';
   var i0 = Math.min.apply(null, all), i1 = Math.max.apply(null, all), W = function (x) { return ((x - i0) / (i1 - i0 + 1) * 100).toFixed(2) + '%'; }, hj = poI(PO.hoje);
   var h = '<div class="po-g"><div class="po-gc"><span></span><div>' + br(poD(i0)) + '<span style="float:right">' + br(poD(i1)) + '</span></div></div>';
-  lista.forEach(function (a) {
-    var cr = rc && rc.crit && rc.crit[a.id];
-    h += '<div class="po-gl' + (cr ? ' po-crit' : '') + '"><span title="' + esc(a.n) + (cr ? ' — caminho crítico' : '') + '">' + a.id + ' · ' + esc(a.n) + '</span><div>';
-    ok.forEach(function (c) { if (!c.r.S[a.id]) return; var s = poI(c.r.S[a.id]), f = poI(c.r.F[a.id]); h += '<i class="po-' + c.k + '" style="left:' + W(s) + ';width:' + W(i0 + f - s + 1) + '"></i>'; });
+  nos.forEach(function (n) {
+    var g = n.t === 'g', R = g && rc ? poRes2(n.ids, rc) : null, cr = g ? R && R.crit : rc && rc.crit && rc.crit[n.x.a.id], nome = g ? n.cod + ' ' + n.nome : (n.x.a.id + ' · ' + n.x.a.n);
+    h += '<div class="po-gl' + (cr ? ' po-crit' : '') + (g ? ' po-ggr n' + n.nivel : n.nivel ? ' n' + n.nivel : '') + '"><span title="' + esc(nome) + (cr ? ' — caminho crítico' : '') + '">' + (g ? '<button class="po-tg" onclick="poAbrir(\'' + esc(n.k).replace(/'/g, '\\\'') + '\')">' + (n.aberto ? '▾' : '▸') + '</button>' : '') + esc(nome) + '</span><div>';
+    ok.forEach(function (c) { var Q = poRes2(ids(n), c.r); if (!Q.S) return; var s = poI(Q.S), f = poI(Q.F); h += '<i class="po-' + c.k + '" style="left:' + W(s) + ';width:' + W(i0 + f - s + 1) + '"></i>'; });
     if (hj >= i0 && hj <= i1) h += '<em style="left:' + W(hj) + '"></em>';
     h += '</div></div>';
   });
@@ -3434,11 +3484,14 @@ function poTelaCmp() {
     (v.rev === '0' ? '' : '<div><small>' + esc(poNomeRev(v)) + ' (vigente)</small><b>' + br(v.fim) + '</b>' + poVar(v.fim, b.fim) + '</div>') + '<div class="d"><small>Previsão com apontamentos' + (pg.corte ? ' até ' + br(pg.corte) : '') + '</small><b>' + br(pv.fim) + '</b>' + poVar(pv.fim, v.fim) + ' <span class="info">vs ' + (v.rev === '0' ? 'base' : 'vigente') + '</span></div></div>';
   var todas = vig.lista.map(poLimpa), fl = poFiltrar(todas, pv), lista = fl.slice(0, 400).map(function (x) { return x.a; }), so = v.rev === '0', mid = !so && cmpRev.rev.rev !== '0'; // só a base: sem colunas repetidas
   h += poPrazoVig(pv) + poFiltroBarra(todas, pv, fl.length);
-  h += '<div class="tabela po-t"><table><thead><tr><th>Atividade</th><th>Situação</th><th>Término base</th>' + (mid ? '<th>' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + (so ? '' : '<th>' + esc(poNomeRev(v)) + '</th>') + '<th>Previsão</th>' + (so ? '' : '<th>Previsão vs vigente</th>') + (mid ? '<th>vs ' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + '<th>vs base</th></tr></thead><tbody>' + lista.map(function (a) {
-    var pr = pg.p[a.id];
- return '<tr' + (pv.crit[a.id] ? ' class="po-crit"' : '') + '><td>' + a.id + ' · ' + esc(a.n) + '</td><td>' + (pr ? '<span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '<span class="info">não iniciada</span>') + '</td><td>' + (b.F[a.id] ? br(b.F[a.id]) : '<span class="info">nova</span>') + '</td>' + (mid ? '<td>' + br(cmpRev.F[a.id]) + '</td>' : '') + (so ? '' : '<td>' + br(vig.F[a.id]) + '</td>') + '<td><b>' + br(pv.F[a.id]) + '</b></td>' +
+  var nosC = poNos(fl, pv).slice(0, 400);
+  h += '<div class="tabela po-t"><table><thead><tr><th>Atividade</th><th>Situação</th><th>Término base</th>' + (mid ? '<th>' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + (so ? '' : '<th>' + esc(poNomeRev(v)) + '</th>') + '<th>Previsão</th>' + (so ? '' : '<th>Previsão vs vigente</th>') + (mid ? '<th>vs ' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + '<th>vs base</th></tr></thead><tbody>' + nosC.map(function (n) {
+    if (n.t === 'g') { var P = poRes2(n.ids, pv), B = poRes2(n.ids, b), Vg = poRes2(n.ids, vig), C = poRes2(n.ids, cmpRev);
+      return '<tr class="po-gr n' + n.nivel + (P.crit ? ' po-crit' : '') + '">' + poGrupoCel(n, 2) + '<td>' + br(B.F) + '</td>' + (mid ? '<td>' + br(C.F) + '</td>' : '') + (so ? '' : '<td>' + br(Vg.F) + '</td>') + '<td><b>' + br(P.F) + '</b></td>' + (so ? '' : '<td>' + poVar(P.F, Vg.F) + '</td>') + (mid ? '<td>' + poVar(P.F, C.F) + '</td>' : '') + '<td>' + poVar(P.F, B.F) + '</td></tr>'; }
+    var a = n.x.a, pr = pg.p[a.id];
+ return '<tr class="po-at n' + (n.nivel || 0) + (pv.crit[a.id] ? ' po-crit' : '') + '"><td>' + (n.cod ? '<span class="po-cod">' + n.cod + '</span> ' : '') + a.id + ' · ' + esc(a.n) + '</td><td>' + (pr ? '<span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '<span class="info">não iniciada</span>') + '</td><td>' + (b.F[a.id] ? br(b.F[a.id]) : '<span class="info">nova</span>') + '</td>' + (mid ? '<td>' + br(cmpRev.F[a.id]) + '</td>' : '') + (so ? '' : '<td>' + br(vig.F[a.id]) + '</td>') + '<td><b>' + br(pv.F[a.id]) + '</b></td>' +
       (so ? '' : '<td>' + poVar(pv.F[a.id], vig.F[a.id]) + '</td>') + (mid ? '<td>' + poVar(pv.F[a.id], cmpRev.F[a.id]) + '</td>' : '') + '<td>' + poVar(pv.F[a.id], b.F[a.id]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  h += poGantt(lista, [{ k: 'b', r: b }, { k: 'r', r: vig }, { k: 'p', r: pv }], pv);
+  h += poGantt(null, [{ k: 'b', r: b }, { k: 'r', r: vig }, { k: 'p', r: pv }], pv, fl);
   if (PO.sem.length) {
     var ss = PO.sem.slice().sort(function (x, y) { return x.si < y.si ? -1 : 1; });
     h += '<div class="po-box"><h3>Semanas fechadas</h3>' + poTendencia(ss, b.fim) + '<div class="tabela"><table><thead><tr><th>Semana</th><th>Revisão</th><th>PPC</th><th>Concluídas / previstas</th><th>Término previsto</th><th>vs base</th></tr></thead><tbody>' + ss.slice().reverse().map(function (s) {
