@@ -71,7 +71,7 @@ var SIS_MODULOS = [
     serve: 'Todas as atividades da obra, com dependências, duração, datas e % concluído.',
     quando: 'Sexta: atualize o % concluído. Mude durações e dependências só quando o planejamento mudar.',
     passos: ['A tela abre na "Linha do tempo": cada equipe é uma faixa; a linha vermelha é hoje. Clique numa barra para abrir a atividade com o histórico.',
-             'Para adiantar ou atrasar, arraste a barra (ou mude o início na ficha) e escolha o motivo: o novo início vai para "Início fixo" e as atividades seguintes se ajustam.',
+             'Para adiantar ou atrasar, arraste a barra (ou mude o início na ficha) e escolha o motivo. Atividade que depende de outra muda a "Defasagem" (fica presa à anterior); a que não depende recebe "Início fixo". As seguintes acompanham sozinhas.',
              'Para dar equipe a uma atividade, arraste-a para a faixa da equipe ou escolha a equipe na ficha (coluna Responsável).',
              'Na aba "Tabela": atualize o "% Concluído" de cada atividade em andamento (lajes são automáticas). Início e término são calculados pelas dependências e pela duração.',
              'Com a chave SIM na tela Quantitativos, a duração vem do cálculo de mão de obra.'] },
@@ -1497,6 +1497,7 @@ function sisChGravar_(id, ativ, tipo, texto, motivo, de, para) {
 function sisLinhaTempo() {
   var ss = sisSS_(), sh = ss.getSheetByName('Cronograma'); if (!sh) throw new Error('Aba Cronograma não encontrada.');
   var n = 61, v = sh.getRange(7, 1, n, 13).getValues(), d = sh.getRange(7, 1, n, 13).getDisplayValues(), fG = sh.getRange(7, 7, n, 1).getFormulas();
+  var temDef = sisChTemDef_(sh), dfv = temDef ? sh.getRange(7, 14, n, 1).getValues() : null;
   var hojeV = sh.getRange('C3').getValue(), hoje = hojeV instanceof Date ? sisIso_(hojeV) : sisIso_(new Date());
   var iso = function (x) { return x instanceof Date ? sisIso_(x) : ''; };
   var ativ = [];
@@ -1506,7 +1507,7 @@ function sisLinhaTempo() {
     ativ.push({ linha: 7 + i, id: String(d[i][0]).trim(), etapa: String(v[i][1] || '').trim(), nome: nome, resp: String(v[i][3] || '').trim(),
       dep: [String(d[i][4]).trim(), String(d[i][5]).trim()].filter(Boolean), fixo: iso(v[i][6]), fixoFormula: !!fG[i][0],
       dur: typeof v[i][7] === 'number' ? v[i][7] : (Number(d[i][7]) || ''), ini: iso(v[i][8]), fim: iso(v[i][9]), pct: pct > 1 ? pct / 100 : pct,
-      status: String(d[i][11] || '').trim(), obs: String(v[i][12] || '') });
+      status: String(d[i][11] || '').trim(), obs: String(v[i][12] || ''), def: dfv && dfv[i][0] !== '' ? Number(dfv[i][0]) || 0 : 0 });
   }
   // equipes: o que já está em "Responsável" + a lista "Equipes / empreiteiros" da aba Serviços
   var eq = {}; ativ.forEach(function (a) { if (a.resp) eq[a.resp] = 1; });
@@ -1522,7 +1523,7 @@ function sisLinhaTempo() {
     }
   }
   return { hoje: hoje, inicioObra: iso(sh.getRange('C4').getValue()), ativ: ativ, equipes: Object.keys(eq).sort(), feriados: Object.keys(sisFeriados_()),
-    hist: sisChLer_(), diario: dia, motivos: SIS_CH_MOTIVOS, temHistorico: !!sisChAba_(false) };
+    hist: sisChLer_(), diario: dia, motivos: SIS_CH_MOTIVOS, temHistorico: !!sisChAba_(false), temDefasagem: temDef };
 }
 /** Muda início (Início fixo, coluna G) e/ou equipe (coluna D) de uma atividade e registra no histórico.
     ini: 'aaaa-mm-dd' = novo início; '' = não mexe; 'dep' = apaga o início fixo (volta a seguir a dependência). */
@@ -1537,7 +1538,13 @@ function sisTarefaMover(linha, ini, equipe, motivo, texto) {
       if (sh.getRange(linha, 7).getFormula()) throw new Error('O início desta atividade vem de fórmula na planilha; não mudei.');
       if (!String(motivo || '').trim()) throw new Error('Escolha o motivo do replanejamento.');
       if (ini === 'dep' && !String(r[4]).trim() && !String(r[5]).trim()) throw new Error('Esta atividade não depende de outra; informe uma data.');
-      sh.getRange(linha, 7).setValue(ini === 'dep' ? '' : sisData_(ini));
+      var temDef = sisChTemDef_(sh), segue = (String(r[4]).trim() || String(r[5]).trim()) && !(r[6] instanceof Date) && String(r[6]).trim() === '';
+      if (ini === 'dep') { sh.getRange(linha, 7).setValue(''); if (temDef) sh.getRange(linha, 14).setValue(''); }
+      else if (temDef && segue && antes) {
+        // segue a atividade anterior: muda a defasagem (dias úteis) e a corrente continua ligada
+        var fer = sisFeriados_(), dd = sisDiasUteis_(antes, ini, fer), atual = Number(sh.getRange(linha, 14).getValue()) || 0, nv = atual + dd;
+        sh.getRange(linha, 14).setValue(nv === 0 ? '' : nv);
+      } else sh.getRange(linha, 7).setValue(sisData_(ini));
     }
     var eqAntes = String(r[3] || '').trim(), eqNova = equipe == null ? eqAntes : String(equipe).trim();
     if (eqNova !== eqAntes) {
@@ -1547,11 +1554,19 @@ function sisTarefaMover(linha, ini, equipe, motivo, texto) {
     }
     if (mudouData) {
       SpreadsheetApp.flush();
-      var dep = sh.getRange(linha, 9).getValue();
-      sisChGravar_(id, nome, 'Replanejamento', String(texto || '').trim() || (ini === 'dep' ? 'Voltou a seguir a dependência.' : ''), motivo, antes, dep instanceof Date ? sisIso_(dep) : '');
+      var dep = sh.getRange(linha, 9).getValue(), depois = dep instanceof Date ? sisIso_(dep) : '';
+      if (depois !== antes || ini === 'dep') sisChGravar_(id, nome, 'Replanejamento', String(texto || '').trim() || (ini === 'dep' ? 'Voltou a seguir a dependência.' : ''), motivo, antes, depois);
     } else if (String(texto || '').trim()) sisChGravar_(id, nome, 'Observação', String(texto).trim(), motivo || '', '', '');
     return sisLinhaTempo();
   });
+}
+/** A aba Cronograma tem a coluna N "Defasagem (dias úteis)"? (início = dia útil seguinte ao fim da anterior + defasagem) */
+function sisChTemDef_(sh) { return /defasagem/i.test(String(sh.getRange(6, 14).getValue())); }
+/** Dias úteis (seg–sex, sem feriados) de a até b, com sinal: positivo se b > a. */
+function sisDiasUteis_(a, b, fer) {
+  var d = function (iso) { return new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))); }, x = d(a), y = d(b), sg = y > x ? 1 : -1, n = 0;
+  while (x.getTime() !== y.getTime()) { x.setUTCDate(x.getUTCDate() + sg); var w = x.getUTCDay(), iso = x.toISOString().slice(0, 10); if (w !== 0 && w !== 6 && !fer[iso]) n += sg; }
+  return n;
 }
 /** Escreve no histórico de uma atividade (observação, andamento ou atraso com motivo). */
 function sisTarefaRegistrar(linha, tipo, texto, motivo) {

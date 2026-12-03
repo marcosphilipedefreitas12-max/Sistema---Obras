@@ -2338,7 +2338,7 @@ function ltMovBarra() {
   if (m.eq !== null && m.eq !== undefined) partes.push('equipe ' + esc(a.resp || 'sem equipe') + ' → <b>' + esc(m.eq || 'sem equipe') + '</b>');
   var av = m.ini ? ltAvisoDep(a, m.ini) : '';
   return '<div class="lt-mov nao-imprime" role="region" aria-label="Confirmar mudança"><p><b>' + esc(a.nome) + '</b>: ' + partes.join(' · ') + '.' + (av ? '<br><span style="color:var(--verm)">' + esc(av) + '</span>' : '') +
-    (m.ini ? '<br><span class="info">Na planilha, o novo início vai para "Início fixo" e as atividades que dependem desta são recalculadas.</span>' : '') + '</p>' +
+    (m.ini ? '<br><span class="info">' + (LT.temDefasagem && a.dep.length && !a.fixo ? 'Na planilha, muda a defasagem desta atividade: ela continua presa à anterior e as seguintes acompanham.' : 'Na planilha, o novo início vai para "Início fixo"; as atividades que dependem desta acompanham.') + '</span>' : '') + '</p>' +
     (m.ini ? '<select id="ltMotivo" aria-label="Motivo"><option value="">Motivo do replanejamento…</option>' + (a.ini ? '' : '<option>Programação inicial</option>') + LT.motivos.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
     '<input id="ltMovTxt" type="text" placeholder="Observação (opcional)" style="flex:1">' +
     '<button class="btn" onclick="ltMovSalvar()">Salvar</button><button class="btn sec" onclick="LT_MOV=null;desenharLinha()">Cancelar</button><span id="ltMovErr" style="color:var(--verm);display:none;flex-basis:100%">Escolha o motivo.</span></div>';
@@ -2369,6 +2369,7 @@ function ltFicha(linha) {
   var h = '<header><h2>' + esc(a.nome) + ' <span class="lt-tag ' + LT_STC[st] + '">' + LT_STN[st] + '</span> <span class="lt-tag b">' + Math.round(a.pct * 100) + '% concluído</span></h2><div class="info">ID ' + esc(a.id) + ' · ' + esc(a.etapa) + ' · linha ' + a.linha + ' do Cronograma</div></header><div class="conteudo">' +
     '<dl class="u-cad"><div><dt>Equipe</dt><dd>' + esc(a.resp || 'Sem equipe') + '</dd></div><div><dt>Início</dt><dd>' + (a.ini ? br(a.ini) : '—') + '</dd></div><div><dt>Término</dt><dd>' + (a.fim ? br(a.fim) : '—') + '</dd></div>' +
     '<div><dt>Duração</dt><dd>' + (a.dur !== '' ? esc(a.dur) + ' dias úteis' : '—') + '</dd></div>' + (reps.length ? '<div><dt>Previsto original</dt><dd>início ' + br(reps[0].de) + '</dd></div>' : '') +
+    (a.def ? '<div><dt>Defasagem</dt><dd>' + (a.def < 0 ? 'começa ' + (-a.def) + ' dia(s) útil(eis) antes do fim da anterior' : 'espera ' + a.def + ' dia(s) útil(eis) depois da anterior') + '</dd></div>' : '') +
     (a.fixo ? '<div><dt>Início fixo</dt><dd>' + br(a.fixo) + (a.fixoFormula ? ' <span class="info">(fórmula)</span>' : '') + '</dd></div>' : '') + '</dl>' +
     '<div class="secao">Sequência</div><p style="margin:4px 0"><b>Depende de:</b> ' + (deps.length ? deps.map(link).join(' · ') : '<span class="info">nada (começa por data)</span>') + '</p>' +
     '<p style="margin:4px 0"><b>Libera:</b> ' + (libera.length ? libera.map(link).join(' · ') : '<span class="info">nenhuma atividade depende desta</span>') + '</p>' +
@@ -2376,11 +2377,11 @@ function ltFicha(linha) {
   var repl = '', escr = '';
   if (PM.grava) {
     var eqs = LT.equipes.slice(); if (a.resp && eqs.indexOf(a.resp) < 0) eqs.unshift(a.resp);
-    repl = '<div class="secao so-grava">Replanejar ou trocar a equipe<small>O novo início vai para "Início fixo" na planilha; as atividades seguintes se ajustam sozinhas.</small></div><div class="lt-form so-grava">' +
+    repl = '<div class="secao so-grava">Replanejar ou trocar a equipe<small>' + (LT.temDefasagem && a.dep.length && !a.fixo ? 'Esta atividade segue a anterior: mudar o início muda só a defasagem, e as seguintes acompanham.' : 'O novo início vai para "Início fixo" na planilha; as atividades seguintes acompanham.') + '</small></div><div class="lt-form so-grava">' +
       '<label>Equipe<select id="lfEq" onchange="el(\'lfEqN\').style.display=this.value===\'__nova\'?\'\':\'none\'"><option value="">Sem equipe</option>' + eqs.map(function (e) { return '<option' + (e === a.resp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '<option value="__nova">Outra equipe…</option></select>' +
       '<input id="lfEqN" type="text" placeholder="Nome da equipe ou empreiteiro" style="display:none;margin-top:4px"></label>' +
       '<label>Início<input id="lfIni" type="date" value="' + esc(a.ini) + '"' + (a.fixoFormula ? ' disabled title="O início desta atividade vem de fórmula na planilha"' : '') + '></label>' +
-      (a.fixo && a.dep.length && !a.fixoFormula ? '<label class="larga"><input type="checkbox" id="lfDep" style="width:auto"> Voltar a seguir a dependência (apagar o início fixo)</label>' : '') +
+      ((a.fixo || a.def) && a.dep.length && !a.fixoFormula ? '<label class="larga"><input type="checkbox" id="lfDep" style="width:auto"> Voltar a seguir a dependência (apagar o início fixo e a defasagem)</label>' : '') +
       '<label>Motivo (se mudar a data)<select id="lfMot"><option value="">—</option>' + LT.motivos.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
       '<label>Observação<input id="lfTxt" type="text" placeholder="Opcional"></label>' +
       '<div class="larga"><button class="btn" onclick="ltFichaSalvar(' + a.linha + ')">Salvar mudança</button> <span id="lfErr" style="color:var(--verm)"></span></div></div>';

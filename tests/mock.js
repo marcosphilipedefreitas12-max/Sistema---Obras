@@ -156,14 +156,14 @@ window.SIS_MOCK = (function () {
             A(9, 3, 'Estrutura', 'Estrutura Pav 09', 'Equipe estrutura', '2026-11-04', '2026-11-17', 0.6, 'Atrasado', ['2']),
             A(10, 4, 'Estrutura', 'Estrutura Pav 10', 'Equipe estrutura', '2026-11-18', '2026-12-01', 0, 'Em andamento', ['3']),
             A(11, 5, 'Vedações', 'Alvenaria Pav 08', 'Equipe A — alvenaria', '2026-11-10', '2026-11-27', 0.35, 'Em andamento', ['2']),
-            A(12, 6, 'Vedações', 'Alvenaria Pav 09', 'Equipe A — alvenaria', '2026-11-30', '2026-12-18', 0, 'Não iniciado', ['3']),
+            A(12, 6, 'Vedações', 'Alvenaria Pav 09', 'Equipe A — alvenaria', '2026-11-30', '2026-12-18', 0, 'Não iniciado', ['3']), 
             A(13, 7, 'Acabamento', 'Reboco / emboço interno', 'Reboco (empreiteiro)', '2026-11-09', '2026-12-11', 0.4, 'Em andamento'),
             A(14, 8, 'Acabamento', 'Contrapiso', '', '2026-12-02', '2026-12-15', 0, 'Não iniciado', ['7']),
             A(15, 9, 'Instalações', 'Instalações elétricas e hidráulicas embutidas', 'Elétrica', '2026-11-05', '2026-11-16', 0.5, 'Atrasado'),
             A(16, 10, 'Instalações', 'Prumadas e combate a incêndio', 'Hidráulica', '2026-11-16', '2026-11-27', 0.1, 'Em andamento'),
             A(17, 11, 'Acabamento', 'Fachada: reboco e revestimento', '', '', '', 0, 'Sem data', ['6']),
             A(18, 12, 'Acabamento', 'Forro de gesso', 'Reboco (empreiteiro)', '2026-11-20', '2026-12-04', 0, 'Não iniciado')],
-          hist: [{ quando: '2026-11-17T16:10', id: '3', ativ: 'Estrutura Pav 09', tipo: 'Atraso', texto: 'Chuva na segunda; concretagem passou para quinta.', motivo: 'Chuva', de: '', para: '', por: 'usuario' }],
+          temDefasagem: true, hist: [{ quando: '2026-11-17T16:10', id: '3', ativ: 'Estrutura Pav 09', tipo: 'Atraso', texto: 'Chuva na segunda; concretagem passou para quinta.', motivo: 'Chuva', de: '', para: '', por: 'usuario' }],
           diario: { 'Estrutura Pav 09': [{ data: '2026-11-16', oc: 'Armação conferida pela FVS.' }, { data: '2026-11-13', oc: '' }] } };
       })());
       var ach = function (l) { return LTM.ativ.filter(function (x) { return x.linha === l; })[0]; };
