@@ -596,6 +596,50 @@
   .cc-t tbody tr { cursor: pointer; } .cc-t tbody tr:hover td, .cc-t tbody tr.sel td { background: var(--azul-f); }
   .cc-mau { color: var(--verm); font-weight: 600; }
   .cc-rel table { font-size: 11.5px; width: 100%; } .cc-rel th, .cc-rel td { padding: 4px 5px; white-space: normal; }
+  /* planejamento da obra (po-) */
+  .po-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .po-kpi > div { background: var(--papel); border: 1px solid var(--linha); border-left: 3px solid var(--azul); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .po-kpi > div.d { border-left-color: var(--sinal); }
+  .po-kpi small { color: var(--aco); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .po-kpi b { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; color: var(--titulo); }
+  .po-kpi span { font-size: 12px; color: var(--aco); }
+  .po-kpi .po-v { align-self: flex-start; }
+  .po-v { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+  .po-v.m { background: var(--verm-f); color: var(--verm); } .po-v.b { background: var(--verde-f); color: var(--verde); } .po-v.z { background: var(--st); color: var(--st-t); }
+  .po-st { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 3px; background: var(--ambar-f); color: var(--ambar); } .po-st.c { background: var(--verde-f); color: var(--verde); }
+  .po-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .po-cab > div { display: flex; flex-direction: column; }
+  .po-erro { background: var(--verm-f); color: var(--verm); border: 1px solid var(--verm); padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
+  .po-ok { background: var(--verde-f); color: var(--tinta); border-left: 3px solid var(--verde); padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
+  .po-t input, .po-t select, .po-t textarea { padding: 4px 6px; font-size: 13px; min-width: 0; }
+  .po-t select { min-width: 130px; } .po-t input[type=date] { min-width: 135px; }
+  .po-t textarea { display: block; width: 100%; margin-top: 4px; resize: vertical; }
+  .po-t td { vertical-align: top; }
+  .po-leg { font-size: 12px; color: var(--aco); margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+  .po-leg code { background: var(--st); color: var(--st-t); padding: 0 4px; border-radius: 3px; }
+  .po-leg i { display: inline-block; width: 18px; height: 6px; border-radius: 2px; vertical-align: middle; margin-right: 3px; }
+  .po-leg em { display: inline-block; width: 2px; height: 12px; background: var(--sinal); vertical-align: middle; margin-right: 3px; }
+  .po-pub { background: var(--papel); border: 1px solid var(--azul); padding: 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+  .po-pub label { display: flex; flex-direction: column; font-size: 13px; gap: 3px; }
+  .po-g { background: var(--papel); border: 1px solid var(--linha); padding: 10px; margin: 12px 0; overflow-x: auto; }
+  .po-gc, .po-gl { display: grid; grid-template-columns: minmax(120px, 260px) minmax(240px, 1fr); gap: 8px; align-items: center; }
+  .po-gc { font-size: 11px; color: var(--aco); border-bottom: 1px solid var(--linha); padding-bottom: 4px; margin-bottom: 4px; }
+  .po-gl > span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .po-gl > div { position: relative; height: 22px; border-bottom: 1px dotted var(--grade); }
+  .po-gl i { position: absolute; height: 5px; border-radius: 2px; min-width: 2px; }
+  .po-gl i.po-b, .po-leg i.po-b { background: var(--s3); } .po-gl i.po-b { top: 2px; }
+  .po-gl i.po-r, .po-leg i.po-r { background: var(--s1); } .po-gl i.po-r { top: 8px; }
+  .po-gl i.po-p, .po-leg i.po-p { background: var(--s0); } .po-gl i.po-p { top: 14px; }
+  .po-gl em { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--sinal); }
+  .po-box { background: var(--papel); border: 1px solid var(--linha); padding: 10px 12px; margin: 12px 0; }
+  .po-box h3 { margin: 0 0 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; color: var(--titulo); }
+  .po-bar { display: grid; grid-template-columns: 200px 1fr 30px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+  .po-bar s { display: block; height: 10px; background: var(--s1); text-decoration: none; border-radius: 2px; }
+  .po-tend { width: 100%; max-width: 680px; height: auto; display: block; margin-bottom: 8px; }
+  .po-tl { fill: none; stroke: var(--s0); stroke-width: 2; } .po-tp { fill: var(--s0); stroke: var(--papel); stroke-width: 2; }
+  .po-tb { stroke: var(--s3); stroke-width: 1.5; stroke-dasharray: 5 4; } .po-tt { font-size: 11px; fill: var(--aco); }
+  .po-revs { margin: 0; padding-left: 18px; font-size: 13px; } .po-revs li { margin: 4px 0; }
+  @media (max-width: 600px) { .po-bar { grid-template-columns: 110px 1fr 26px; } .po-gc, .po-gl { grid-template-columns: 110px minmax(200px, 1fr); } }
   .cc-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: var(--st); color: var(--st-t); white-space: nowrap; }
   .cc-tag.v { background: var(--verm-f); color: var(--verm); } .cc-tag.a { background: var(--ambar-f); color: var(--ambar); } .cc-tag.g { background: var(--verde-f); color: var(--verde); } .cc-tag.b { background: var(--azul-f); color: var(--azul-t); }
   .cc-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--aco); margin: 6px 0; }
@@ -853,6 +897,7 @@ function ir(id) {
   if (m.mapa) return vUnidades(m);
   if (m.linha && !LT_TABELA) return vLinha(m);
   if (m.concreto && !CONC_TAB) return vConcreto(m);
+  if (m.tipo === 'plano') return vPlano(m);
   LT_TABELA = false;
   CONC_TAB = false;
   if (m.tipo === 'tabela') return vTabela(m);
@@ -3077,6 +3122,277 @@ function tirarObra(id, nome) {
   if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { ini(l.parameter); });
   else ini(window.SIS_PARAM || {});
 })();
+/* ---------------------------------------------------------------- PLANEJAMENTO DA OBRA: BASE, REPLANEJAMENTO, APONTAMENTO */
+var PO = null, POT = 'plan', PODR = null, POSEM = '', POAP = {}, POCMP = '', POCAL = null, POMSG = '';
+var PO_MOT = ['Falta de mão de obra', 'Falta de material', 'Documentação / projeto', 'Serviço anterior não liberado', 'Chuva', 'Equipamento', 'Outro'];
+var PO_TIPO = { TI: 'término → início', II: 'início → início', TT: 'término → término', IT: 'início → término' };
+function vPlano(m) {
+  el('main').innerHTML = carimbo(m.titulo, m.serve, ['Dados', 'Abas "Plano – …"']) + '<div class="corpo"><div id="area"><div class="vazio"><b>Carregando o planejamento…</b></div></div>' + guia(m) + '</div>';
+  chamar('sisPlano').then(function (r) { poCarregar(r); if (ATUAL === m.id) poDesenhar(); }).catch(function () {});
+}
+function poCarregar(r) {
+  PO = r; POCAL = null;
+  if (r.atv.R && r.atv.R.length) { var rr = r.revs.filter(function (x) { return x.rev === 'R'; })[0]; PODR = { inicio: (rr && rr.inicio) || poBase().inicio || r.hoje, lista: r.atv.R.map(function (a) { return poLimpa(a); }), salvo: true }; }
+  else PODR = PODR && !PODR.salvo ? PODR : null;
+}
+function poLimpa(a) { return { id: a.id, etapa: a.etapa || '', n: a.n || '', local: a.local || '', equipe: a.equipe || '', dur: Number(a.dur) || 0, p: a.p || '', nao: a.nao || '' }; }
+function poRevs() { return PO.revs.filter(function (x) { return x.rev !== 'R' && x.rev !== ''; }).sort(function (a, b) { return Number(a.rev) - Number(b.rev); }); }
+function poBase() { return poRevs().filter(function (x) { return x.rev === '0'; })[0] || {}; }
+function poVig() { var r = poRevs(); return r.length ? r[r.length - 1] : null; }
+function poNomeRev(r) { return r ? (r.rev === '0' ? 'Linha de base' : 'Rev. ' + r.rev) : ''; }
+/* calendário de dias úteis (seg–sex, sem os feriados da aba Feriados) */
+function poCal() {
+  if (POCAL) return POCAL;
+  var fer = {}; PO.feriados.forEach(function (f) { fer[f] = 1; });
+  var ini = poBase().inicio || (PODR && PODR.inicio) || PO.hoje, d = new Date(somaDias(ini, -120) + 'T12:00:00Z'), lst = [], ix = {};
+  for (var k = 0; k < 3650; k++) { var iso = d.toISOString().slice(0, 10), w = d.getUTCDay(); if (w && w !== 6 && !fer[iso]) { ix[iso] = lst.length; lst.push(iso); } d.setUTCDate(d.getUTCDate() + 1); }
+  return (POCAL = { l: lst, ix: ix, fer: fer });
+}
+function poI(iso) { var c = poCal(), d = new Date(iso + 'T12:00:00Z'); for (var k = 0; k < 10; k++) { var s = d.toISOString().slice(0, 10); if (c.ix[s] !== undefined) return c.ix[s]; d.setUTCDate(d.getUTCDate() + 1); } return 0; }
+function poD(i) { var c = poCal(); return c.l[Math.max(0, Math.min(c.l.length - 1, i))]; }
+function poLig(s) { // "3TI+2; 4II; 5TT-1"
+  return String(s || '').split(/[;,]/).map(function (x) { return x.trim().toUpperCase().replace(/\s+/g, ''); }).filter(Boolean).map(function (x) {
+    var m = x.match(/^(\d+)(TI|II|TT|IT|FS|SS|FF|SF)?([+-]\d+)?$/); if (!m) return { erro: x };
+    var t = { FS: 'TI', SS: 'II', FF: 'TT', SF: 'IT' }[m[2]] || m[2] || 'TI'; return { id: Number(m[1]), t: t, l: m[3] ? Number(m[3]) : 0 };
+  });
+}
+/* motor: início mais cedo pelas ligações; apontamentos travam datas reais; não iniciadas não começam antes da data de corte */
+function poCalc(lista, prog, corte, inicio) {
+  var S = {}, F = {}, ids = {}, erros = [], i0 = poI(inicio || poBase().inicio || PO.hoje), cut = corte ? poI(corte) : null;
+  if (corte && poD(cut) > corte) cut--; // corte num fim de semana: último dia útil antes
+  lista.forEach(function (a) { ids[a.id] = a; S[a.id] = i0; F[a.id] = i0 + Math.max(0, a.dur - 1); });
+  lista.forEach(function (a) { poLig(a.p).forEach(function (q) { if (q.erro) erros.push('"' + a.n + '": ligação "' + q.erro + '" não entendida'); else if (!ids[q.id]) erros.push('"' + a.n + '": predecessora ' + q.id + ' não existe'); else if (q.id === a.id) erros.push('"' + a.n + '" depende dela mesma'); }); });
+  var ok = false;
+  for (var k = 0; k < lista.length + 5 && !ok; k++) {
+    ok = true;
+    lista.forEach(function (a) {
+      var d = Math.max(0, a.dur), s = i0;
+      if (a.nao) s = Math.max(s, poI(a.nao));
+      poLig(a.p).forEach(function (q) {
+        if (q.erro || !ids[q.id] || q.id === a.id) return;
+        var v = q.t === 'TI' ? F[q.id] + 1 + q.l : q.t === 'II' ? S[q.id] + q.l : q.t === 'TT' ? F[q.id] + q.l - Math.max(d, 1) + 1 : S[q.id] + q.l - Math.max(d, 1) + 1;
+        if (v > s) s = v;
+      });
+      var pr = prog && prog[a.id], f;
+      if (pr && pr.st === 'c') { s = poI(pr.i); f = poI(pr.f); }
+      else if (pr && pr.st === 'a') { s = poI(pr.i); f = Math.max(s + Math.max(d, 1) - 1, cut + 1); }
+      else { if (cut !== null) s = Math.max(s, cut + 1); f = s + Math.max(d, 1) - 1; }
+      if (S[a.id] !== s || F[a.id] !== f) { S[a.id] = s; F[a.id] = f; ok = false; }
+    });
+  }
+  if (!ok) erros.push('As ligações formam um círculo (uma atividade acaba dependendo dela mesma). Confira as predecessoras.');
+  var r = { S: {}, F: {}, fim: '', erros: erros }, mx = -1;
+  lista.forEach(function (a) { r.S[a.id] = poD(S[a.id]); r.F[a.id] = poD(F[a.id]); if (F[a.id] > mx) { mx = F[a.id]; r.fim = r.F[a.id]; } });
+  return r;
+}
+function poProg() { // situação de cada atividade pelo último apontamento de semana fechada
+  var p = {}, corte = '';
+  PO.sem.forEach(function (s) { if (s.sf > corte) corte = s.sf; });
+  PO.apo.slice().sort(function (a, b) { return a.si < b.si ? -1 : 1; }).forEach(function (x) {
+    if (x.st === 'Concluída') p[x.id] = { st: 'c', i: x.ini, f: x.fim }; else if (x.st === 'Em andamento') p[x.id] = { st: 'a', i: x.ini }; else delete p[x.id];
+  });
+  return { p: p, corte: corte };
+}
+function poRes(rev) { var r = typeof rev === 'string' ? poRevs().filter(function (x) { return x.rev === rev; })[0] : rev; if (!r) return null; var l = (PO.atv[r.rev] || []); return { rev: r, lista: l, S: poMap(l, 'ini'), F: poMap(l, 'fim'), fim: r.fim }; }
+function poMap(l, k) { var o = {}; l.forEach(function (a) { o[a.id] = a[k]; }); return o; }
+function poPrev() { var v = poVig(); if (!v) return null; var pg = poProg(); return poCalc((PO.atv[v.rev] || []).map(poLimpa), pg.p, pg.corte, v.inicio || poBase().inicio); }
+function poVar(a, b) { if (!a || !b) return '<span class="info">—</span>'; var d = poI(a) - poI(b); return d === 0 ? '<span class="po-v z">0</span>' : '<span class="po-v ' + (d > 0 ? 'm' : 'b') + '" title="dias úteis">' + (d > 0 ? '+' : '−') + Math.abs(d) + ' d</span>'; }
+function poDesenhar() {
+  if (!PO || !el('area')) return;
+  var v = poVig(), T = [['plan', v ? 'Replanejamento' : 'Planejar (linha de base)'], ['apo', 'Apontamento semanal'], ['cmp', 'Comparação']];
+  var h = '<div class="abas-pres nao-imprime" role="tablist">' + T.map(function (t) { return '<button role="tab" class="' + (POT === t[0] ? 'on' : '') + '" aria-selected="' + (POT === t[0]) + '" onclick="POT=\'' + t[0] + '\';POMSG=\'\';poDesenhar()">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (!PO.edita) h += '<p class="info nao-imprime">Seu perfil só consulta. Planejar, replanejar e fechar semana: Administrador e Engenheiro.</p>';
+  h += POT === 'plan' ? poTelaPlan() : POT === 'apo' ? poTelaApo() : poTelaCmp();
+  el('area').innerHTML = h;
+}
+/* ---------- planejar / replanejar */
+function poTelaPlan() {
+  var v = poVig(), base = poBase();
+  if (!PODR) {
+    if (!v) return '<div class="vazio"><b>Monte a linha de base da obra</b>Cadastre todas as atividades com duração e predecessoras. A primeira publicação fica congelada como linha de base.' +
+      (PO.edita ? '<br><br><button class="btn" onclick="poNovo()">Começar a linha de base</button>' : '') + '</div>';
+    var pv = poPrev(), l = PO.atv[v.rev] || [];
+    return '<div class="po-kpi"><div><small>Revisão vigente</small><b>' + esc(poNomeRev(v)) + '</b><span>' + esc(v.nome) + ' · ' + esc(v.data.slice(0, 10).split('-').reverse().join('/')) + '</span></div><div><small>Término (revisão)</small><b>' + br(v.fim) + '</b></div>' +
+      '<div><small>Término previsto com apontamentos</small><b>' + br(pv.fim) + '</b>' + poVar(pv.fim, v.fim) + '</div><div><small>Linha de base</small><b>' + br(base.fim) + '</b>' + poVar(pv.fim, base.fim) + '</div></div>' +
+      (PO.edita ? '<div class="barra nao-imprime"><button class="btn" onclick="poNovo()">Novo replanejamento (Rev. ' + (Number(v.rev) + 1) + ')</button><span class="info">Parte da ' + esc(poNomeRev(v)) + ' e do que já foi apontado.</span></div>' : '') +
+      poTabela(l.map(poLimpa), { S: poMap(l, 'ini'), F: poMap(l, 'fim') }, false) + poGantt(l.map(poLimpa), [{ k: 'b', r: poRes('0') }, { k: 'r', r: { S: poMap(l, 'ini'), F: poMap(l, 'fim') } }, { k: 'p', r: pv }]);
+  }
+  var pg = poProg(), r = poCalc(PODR.lista, v ? pg.p : null, v ? pg.corte : '', PODR.inicio), ehBase = !v;
+  var h = '<div class="po-cab"><div><b>' + (ehBase ? 'Linha de base (rascunho)' : 'Rev. ' + (Number(v.rev) + 1) + ' (rascunho) — parte da ' + esc(poNomeRev(v))) + '</b><span class="info">' + PODR.lista.length + ' atividade(s)' + (PODR.salvo ? ' · rascunho salvo' : ' · <b style="color:var(--ambar)">alterações não salvas</b>') + (!ehBase && pg.corte ? ' · apontamentos até ' + br(pg.corte) : '') + '</span></div>' +
+    (ehBase ? '<label class="info">Início da obra <input type="date" value="' + esc(PODR.inicio) + '" onchange="PODR.inicio=this.value;PODR.salvo=false;POCAL=null;poDesenhar()"></label>' : '') + '</div>';
+  if (r.erros.length) h += '<div class="po-erro">' + r.erros.map(esc).join('<br>') + '</div>';
+  h += '<div class="po-kpi"><div><small>Término (rascunho)</small><b>' + br(r.fim) + '</b></div>' + (v ? '<div><small>vs ' + esc(poNomeRev(v)) + '</small><b>' + poVar(r.fim, v.fim) + '</b></div><div><small>vs linha de base</small><b>' + poVar(r.fim, base.fim) + '</b></div>' : '<div><small>Atividades</small><b>' + PODR.lista.length + '</b></div>') + '</div>';
+  h += poTabela(PODR.lista, r, true, v ? poRes(v.rev) : null, v ? poRes('0') : null, v ? pg.p : {});
+  if (PO.edita) h += '<div class="barra nao-imprime"><button class="btn sec" onclick="poAdd()">+ Atividade</button><button class="btn sec" onclick="poColarAbrir()">Colar lista</button><span style="flex:1"></span>' +
+    '<button class="btn sec" onclick="poSalvar()">Salvar rascunho</button><button class="btn sec" onclick="poDescartar()">Descartar</button><button class="btn" onclick="poPublicarAbrir()"' + (r.erros.length ? ' disabled title="Corrija os erros antes"' : '') + '>' + (ehBase ? 'Publicar linha de base' : 'Publicar Rev. ' + (Number(v.rev) + 1)) + '</button></div>';
+  h += '<div id="poPub"></div><div class="po-leg"><b>Predecessoras:</b> ' + Object.keys(PO_TIPO).map(function (k) { return '<code>' + k + '</code> ' + PO_TIPO[k]; }).join(' · ') + ' · <code>+N</code>/<code>−N</code> latência em dias úteis. Ex.: <code>3TI+2; 5II</code>. Vazio = começa no início da obra (ou na data "não antes de").</div>';
+  h += poGantt(PODR.lista, [v ? { k: 'b', r: poRes('0') } : null, { k: 'p', r: r }].filter(Boolean));
+  return h;
+}
+function poTabela(lista, r, edit, rv, rb, prog) {
+  var ro = !edit || !PO.edita;
+  return '<div class="tabela po-t"><table><thead><tr><th>ID</th><th>Etapa</th><th>Atividade</th><th>Local</th><th>Equipe</th><th>Dur.</th><th>Predecessoras</th><th>Não antes de</th><th>Início</th><th>Término</th>' +
+    (rv ? '<th>vs ' + esc(poNomeRev(rv.rev)) + '</th><th>vs base</th>' : '') + (ro ? '' : '<th></th>') + '</tr></thead><tbody>' + (lista.length ? lista.map(function (a, k) {
+      var f = function (campo, tipo, w) { return ro ? esc(a[campo] === 0 ? '0' : a[campo] || '') : '<input' + (tipo ? ' type="' + tipo + '"' : '') + ' value="' + esc(a[campo]) + '" style="width:' + w + '" aria-label="' + campo + '" onchange="poMud(' + k + ',\'' + campo + '\',this.value)">'; };
+      var pr = prog && prog[a.id];
+      return '<tr><td>' + a.id + '</td><td>' + f('etapa', '', '110px') + '</td><td>' + f('n', '', '220px') + (pr ? ' <span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '') + '</td><td>' + f('local', '', '90px') + '</td><td>' + f('equipe', '', '100px') + '</td><td>' + f('dur', 'number', '58px') + '</td><td>' + f('p', '', '110px') + '</td><td>' + f('nao', 'date', '130px') + '</td>' +
+        '<td>' + br(r.S[a.id]) + '</td><td>' + br(r.F[a.id]) + '</td>' + (rv ? '<td>' + poVar(r.F[a.id], rv.F[a.id]) + '</td><td>' + poVar(r.F[a.id], rb && rb.F[a.id]) + '</td>' : '') +
+        (ro ? '' : '<td><button class="btn sec peq" onclick="poDel(' + k + ')" aria-label="Remover ' + esc(a.n) + '">×</button></td>') + '</tr>';
+    }).join('') : '<tr><td colspan="12" class="info">Nenhuma atividade ainda.</td></tr>') + '</tbody></table></div>';
+}
+function poGantt(lista, camadas) {
+  if (!lista.length) return '';
+  var all = [], ok = camadas.filter(function (c) { return c && c.r; });
+  ok.forEach(function (c) { lista.forEach(function (a) { if (c.r.S[a.id]) all.push(poI(c.r.S[a.id])), all.push(poI(c.r.F[a.id])); }); });
+  if (!all.length) return '';
+  var i0 = Math.min.apply(null, all), i1 = Math.max.apply(null, all), W = function (x) { return ((x - i0) / (i1 - i0 + 1) * 100).toFixed(2) + '%'; }, hj = poI(PO.hoje);
+  var h = '<div class="po-g"><div class="po-gc"><span></span><div>' + br(poD(i0)) + '<span style="float:right">' + br(poD(i1)) + '</span></div></div>';
+  lista.forEach(function (a) {
+    h += '<div class="po-gl"><span title="' + esc(a.n) + '">' + a.id + ' · ' + esc(a.n) + '</span><div>';
+    ok.forEach(function (c) { if (!c.r.S[a.id]) return; var s = poI(c.r.S[a.id]), f = poI(c.r.F[a.id]); h += '<i class="po-' + c.k + '" style="left:' + W(s) + ';width:' + W(i0 + f - s + 1) + '"></i>'; });
+    if (hj >= i0 && hj <= i1) h += '<em style="left:' + W(hj) + '"></em>';
+    h += '</div></div>';
+  });
+  return h + '<div class="po-leg"><i class="po-b"></i>linha de base <i class="po-r"></i>revisão <i class="po-p"></i>previsão / rascunho <em></em> hoje</div></div>';
+}
+function poNovo() {
+  var v = poVig();
+  PODR = v ? { inicio: v.inicio || poBase().inicio, lista: (PO.atv[v.rev] || []).map(poLimpa), salvo: false } : { inicio: PO.hoje, lista: [], salvo: false };
+  if (!v) poAdd(true); POT = 'plan'; POCAL = null; poDesenhar();
+}
+function poProxId() { var mx = 0; Object.keys(PO.atv).forEach(function (k) { PO.atv[k].forEach(function (a) { if (a.id > mx) mx = a.id; }); }); (PODR ? PODR.lista : []).forEach(function (a) { if (a.id > mx) mx = a.id; }); return mx + 1; }
+function poAdd(sem) { var ult = PODR.lista[PODR.lista.length - 1]; PODR.lista.push({ id: poProxId(), etapa: ult ? ult.etapa : '', n: '', local: '', equipe: '', dur: 5, p: ult ? String(ult.id) + 'TI' : '', nao: '' }); PODR.salvo = false; if (!sem) { poDesenhar(); var ins = document.querySelectorAll('.po-t tbody tr:last-child input'); if (ins[1]) ins[1].focus(); } }
+function poMud(k, c, v) { PODR.lista[k][c] = c === 'dur' ? Math.max(0, Math.round(Number(String(v).replace(',', '.')) || 0)) : v; PODR.salvo = false; poDesenhar(); }
+function poDel(k) { var a = PODR.lista[k], usa = PODR.lista.filter(function (x) { return poLig(x.p).some(function (q) { return q.id === a.id; }); });
+  if (!confirm('Remover "' + (a.n || 'atividade ' + a.id) + '"?' + (usa.length ? ' ' + usa.length + ' atividade(s) dependem dela e vão perder essa ligação.' : ''))) return;
+  PODR.lista.splice(k, 1); usa.forEach(function (x) { x.p = poLig(x.p).filter(function (q) { return q.id !== a.id && !q.erro; }).map(function (q) { return q.id + q.t + (q.l ? (q.l > 0 ? '+' : '') + q.l : ''); }).join('; '); }); PODR.salvo = false; poDesenhar(); }
+function poColarAbrir() {
+  abrirGaveta('<header><h2>Colar lista de atividades</h2><div class="info">Uma atividade por linha. Separe as colunas com ponto e vírgula ou tabulação (copiando do Excel).</div></header><div class="conteudo">' +
+    '<p class="info">Ordem das colunas: <b>Etapa; Atividade; Duração; Predecessoras; Local; Equipe</b>. Só a atividade é obrigatória. Sem predecessora, cada linha liga na anterior (TI).</p>' +
+    '<textarea id="poCola" rows="12" placeholder="Estrutura; Laje Pav 05; 7; 12TI; Torre; Equipe estrutura"></textarea><label class="info"><input type="checkbox" id="poEnc" checked style="width:auto"> Ligar cada linha sem predecessora na linha anterior</label><span id="poColaErr" style="color:var(--verm)"></span></div>' +
+    '<footer><span style="flex:1"></span><button class="btn sec" onclick="fecharGaveta()">Cancelar</button><button class="btn" onclick="poColar()">Adicionar</button></footer>');
+}
+function poColar() {
+  var t = el('poCola').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean), enc = el('poEnc').checked, n = 0;
+  if (!t.length) { el('poColaErr').textContent = 'Cole ao menos uma linha.'; return; }
+  var ant = PODR.lista.length ? PODR.lista[PODR.lista.length - 1].id : null;
+  t.forEach(function (l) { var c = l.split(/\t|;/).map(function (x) { return x.trim(); }); if (c.length === 1) c = ['', c[0]]; if (!c[1]) return;
+    var id = poProxId(); PODR.lista.push({ id: id, etapa: c[0] || '', n: c[1], dur: Math.max(0, Math.round(Number(String(c[2] || '5').replace(',', '.')) || 5)), p: c[3] || (enc && ant ? ant + 'TI' : ''), local: c[4] || '', equipe: c[5] || '', nao: '' }); ant = id; n++; });
+  PODR.salvo = false; fecharGaveta(); poDesenhar(); aviso(n + ' atividade(s) adicionada(s). Confira e salve o rascunho.', 4000);
+}
+function poSalvar() { chamar('sisPlanoRascunho', PODR.inicio, PODR.lista).then(function (r) { poCarregar(r); poDesenhar(); aviso('Rascunho salvo na planilha.'); }).catch(function () {}); }
+function poDescartar() {
+  if (!confirm('Descartar o rascunho? A revisão vigente não muda.')) return;
+  if (PO.atv.R && PO.atv.R.length) chamar('sisPlanoRascunho', '', []).then(function (r) { PODR = null; poCarregar(r); PODR = null; poDesenhar(); }).catch(function () {});
+  else { PODR = null; poDesenhar(); }
+}
+function poPublicarAbrir() {
+  var v = poVig();
+  el('poPub').innerHTML = '<div class="po-pub"><b>' + (v ? 'Publicar Rev. ' + (Number(v.rev) + 1) : 'Publicar a linha de base') + '</b><p class="info">' + (v ? 'Ela passa a ser a revisão vigente: os apontamentos das próximas semanas usam estas datas e ligações. A ' + esc(poNomeRev(v)) + ' fica guardada para comparação.' : 'A linha de base fica congelada e não pode mais ser alterada; os ajustes viram revisões.') + '</p>' +
+    '<label>Nome<input id="poNome" value="' + (v ? 'Replanejamento ' + (new Date(PO.hoje + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })) : 'Linha de base') + '"></label><label>Observação (o que mudou e por quê)<textarea id="poObs" rows="2"></textarea></label>' +
+    '<div><button class="btn" onclick="poPublicar()">Confirmar publicação</button> <button class="btn sec" onclick="el(\'poPub\').innerHTML=\'\'">Cancelar</button> <span id="poPubErr" style="color:var(--verm)"></span></div></div>';
+  el('poNome').focus();
+}
+function poPublicar() {
+  var v = poVig(), pg = poProg(), r = poCalc(PODR.lista, v ? pg.p : null, v ? pg.corte : '', PODR.inicio);
+  if (r.erros.length) { el('poPubErr').textContent = 'Corrija os erros antes.'; return; }
+  if (PODR.lista.some(function (a) { return !String(a.n).trim(); })) { el('poPubErr').textContent = 'Há atividade sem nome.'; return; }
+  var lst = PODR.lista.map(function (a) { var x = poLimpa(a); x.ini = r.S[a.id]; x.fim = r.F[a.id]; return x; });
+  chamar('sisPlanoPublicar', el('poNome').value, el('poObs').value, PODR.inicio, v ? pg.corte : '', r.fim, lst).then(function (res) { PODR = null; poCarregar(res); PODR = null; POT = 'cmp'; poDesenhar(); aviso((v ? 'Revisão publicada.' : 'Linha de base publicada.') + ' Término: ' + br(r.fim) + '.', 5000); }).catch(function () {});
+}
+/* ---------- apontamento semanal */
+function poSemanas() {
+  var b = poBase(), v = poVig(), pv = poPrev(); if (!b.inicio || !v) return [];
+  var seg = function (iso) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+  var s = seg(b.inicio), fim = [pv.fim, v.fim, PO.hoje].sort().pop(), out = [];
+  while (s <= fim && out.length < 600) { out.push({ si: s, sf: somaDias(s, 6) }); s = somaDias(s, 7); }
+  return out;
+}
+function poTelaApo() {
+  var v = poVig(); if (!v) return '<div class="vazio"><b>Publique a linha de base primeiro</b>O apontamento usa as datas da revisão vigente.</div>';
+  var ws = poSemanas(), fech = {}, ult = ''; PO.sem.forEach(function (s) { fech[s.si] = s; if (s.sf > ult) ult = s.sf; });
+  var aberta = ws.filter(function (w) { return !fech[w.si] && (!ult || w.si > ult); })[0];
+  if (!POSEM || !ws.some(function (w) { return w.si === POSEM; })) POSEM = aberta ? aberta.si : ws.length ? ws[ws.length - 1].si : '';
+  var w = ws.filter(function (x) { return x.si === POSEM; })[0];
+  var h = '<div class="barra nao-imprime"><label class="info">Semana <select onchange="POSEM=this.value;POAP={};POMSG=\'\';poDesenhar()">' + ws.map(function (x) {
+    var st = fech[x.si] ? ' (fechada' + (fech[x.si].ppc != null ? ', PPC ' + Math.round(fech[x.si].ppc * 100) + '%' : '') + ')' : aberta && x.si === aberta.si ? ' (aberta para apontar)' : x.si > (aberta ? aberta.si : '') ? ' (futura)' : '';
+    return '<option value="' + x.si + '"' + (x.si === POSEM ? ' selected' : '') + '>' + br(x.si) + ' a ' + br(x.sf) + st + '</option>'; }).join('') + '</select></label><span class="info">Atividades pelas datas da ' + esc(poNomeRev(v)) + ' (vigente).</span></div>';
+  if (POMSG) h += '<div class="po-ok">' + POMSG + '</div>';
+  if (!w) return h;
+  if (fech[w.si]) {
+    var ap = PO.apo.filter(function (x) { return x.si === w.si; }), s = fech[w.si];
+    return h + '<div class="po-kpi"><div><small>PPC da semana</small><b>' + (s.ppc != null ? Math.round(s.ppc * 100) + '%' : '—') + '</b><span>' + s.conc + ' de ' + s.prev + ' previstas para terminar</span></div><div><small>Término previsto ao fechar</small><b>' + br(s.fim) + '</b></div><div><small>Fechada</small><b style="font-size:15px">' + esc(s.em) + '</b><span>' + esc(s.por) + '</span></div></div>' +
+      '<div class="tabela"><table><thead><tr><th>Atividade</th><th>Status</th><th>Início real</th><th>Término real</th><th>Motivo / justificativa</th></tr></thead><tbody>' + ap.map(function (x) {
+        return '<tr><td>' + esc(x.n) + '</td><td>' + stTag(x.st) + '</td><td>' + br(x.ini) + '</td><td>' + br(x.fim) + '</td><td>' + esc([x.mot, x.txt].filter(Boolean).join(' — ')) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  if (!aberta || w.si !== aberta.si) return h + '<div class="vazio"><b>' + (w.si > (aberta ? aberta.si : '') ? 'Semana futura' : 'Semana não fechada') + '</b>Feche as semanas em ordem. A próxima a apontar é ' + (aberta ? br(aberta.si) + ' a ' + br(aberta.sf) : '—') + '.</div>';
+  var pg = poProg(), lista = (PO.atv[v.rev] || []).map(poLimpa), R = poRes(v.rev), PV = poPrev();
+  var itens = lista.filter(function (a) { var pr = pg.p[a.id]; if (pr && pr.st === 'c') return false; return (R.S[a.id] <= w.sf && R.F[a.id] >= w.si) || (PV.S[a.id] <= w.sf && PV.F[a.id] >= w.si) || (pr && pr.st === 'a') || (R.S[a.id] < w.si); })
+    .sort(function (a, b) { return R.S[a.id] < R.S[b.id] ? -1 : 1; });
+  h += '<div class="tabela po-t"><table><thead><tr><th>Atividade</th><th>Previsto (' + esc(poNomeRev(v)) + ')</th><th>Previsão atual</th><th>Status</th><th>Início real</th><th>Término real</th><th>Se não iniciou: motivo e detalhe</th></tr></thead><tbody>' + (itens.length ? itens.map(function (a) {
+    var pr = pg.p[a.id] || {}, x = POAP[a.id] || (POAP[a.id] = { st: pr.st === 'a' ? 'Em andamento' : 'Não iniciada', ini: pr.i || '', fim: '', mot: '', txt: '' }), atr = R.S[a.id] < w.si && !pr.st;
+    return '<tr><td><b>' + esc(a.n) + '</b><br><span class="info">' + esc([a.etapa, a.local].filter(Boolean).join(' · ')) + '</span>' + (atr ? ' <span class="po-v m">início atrasado</span>' : '') + '</td><td>' + br(R.S[a.id]) + ' → ' + br(R.F[a.id]) + '</td><td>' + br(PV.S[a.id]) + ' → ' + br(PV.F[a.id]) + '</td>' +
+      '<td><select aria-label="Status" onchange="POAP[' + a.id + '].st=this.value;if(this.value!==\'Concluída\')POAP[' + a.id + '].fim=\'\';poDesenhar()">' + ['Não iniciada', 'Em andamento', 'Concluída'].map(function (s) { return '<option' + (x.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
+      '<td><input type="date" aria-label="Início real" value="' + esc(x.ini) + '"' + (x.st === 'Não iniciada' ? ' disabled' : '') + ' onchange="POAP[' + a.id + '].ini=this.value"></td>' +
+      '<td><input type="date" aria-label="Término real" value="' + esc(x.fim) + '"' + (x.st !== 'Concluída' ? ' disabled title="Só quando concluída"' : '') + ' onchange="POAP[' + a.id + '].fim=this.value"></td>' +
+      '<td>' + (x.st === 'Não iniciada' ? '<select aria-label="Motivo" onchange="POAP[' + a.id + '].mot=this.value"><option value="">' + (R.S[a.id] <= w.sf ? 'Motivo (obrigatório)…' : 'Motivo…') + '</option>' + PO_MOT.map(function (m) { return '<option' + (x.mot === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><textarea rows="1" placeholder="Detalhe" aria-label="Justificativa" onchange="POAP[' + a.id + '].txt=this.value">' + esc(x.txt) + '</textarea>' : '<span class="info">—</span>') + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="info">Nenhuma atividade prevista ou em andamento nesta semana.</td></tr>') + '</tbody></table></div>';
+  if (PO.edita) h += '<div class="barra nao-imprime"><button class="btn" onclick="poFechar()">Fechar semana e recalcular</button><span id="poErr" style="color:var(--verm)"></span></div>';
+  return h;
+}
+function poFechar() {
+  var v = poVig(), ws = poSemanas(), w = ws.filter(function (x) { return x.si === POSEM; })[0], R = poRes(v.rev), err = el('poErr'), itens = [], lista = (PO.atv[v.rev] || []);
+  err.textContent = '';
+  for (var id in POAP) {
+    var x = POAP[id], a = lista.filter(function (y) { return y.id === Number(id); })[0]; if (!a) continue;
+    var e = x.st !== 'Não iniciada' && !x.ini ? 'Informe o início real de "' + a.n + '".' : x.st === 'Concluída' && !x.fim ? 'Informe o término real de "' + a.n + '".' : x.st === 'Concluída' && x.fim < x.ini ? '"' + a.n + '": término antes do início.' :
+      x.st !== 'Não iniciada' && x.ini > w.sf ? '"' + a.n + '": início depois do fim da semana.' : x.st === 'Concluída' && x.fim > w.sf ? '"' + a.n + '": término depois do fim da semana.' : x.st === 'Não iniciada' && R.S[a.id] <= w.sf && !x.mot ? 'Escolha o motivo de "' + a.n + '" não ter iniciado.' : '';
+    if (e) { err.textContent = e; return; }
+    itens.push({ id: a.id, n: a.n, st: x.st, ini: x.ini, fim: x.fim, mot: x.st === 'Não iniciada' ? x.mot : '', txt: x.st === 'Não iniciada' ? x.txt : '' });
+  }
+  var prev = lista.filter(function (a) { return R.F[a.id] >= w.si && R.F[a.id] <= w.sf; }), conc = prev.filter(function (a) { var x = POAP[a.id]; return x && x.st === 'Concluída' || (poProg().p[a.id] || {}).st === 'c'; }).length;
+  var pg = poProg(), p2 = JSON.parse(JSON.stringify(pg.p)); itens.forEach(function (x) { if (x.st === 'Concluída') p2[x.id] = { st: 'c', i: x.ini, f: x.fim }; else if (x.st === 'Em andamento') p2[x.id] = { st: 'a', i: x.ini }; else delete p2[x.id]; });
+  var fimPrev = poCalc(lista.map(poLimpa), p2, w.sf, v.inicio || poBase().inicio).fim;
+  if (!confirm('Fechar a semana de ' + br(w.si) + ' a ' + br(w.sf) + '? Depois de fechada ela não muda mais.')) return;
+  chamar('sisPlanoFechar', w.si, w.sf, v.rev, itens, prev.length, conc, fimPrev).then(function (r) {
+    poCarregar(r); POAP = {}; POSEM = '';
+    POMSG = 'Semana fechada. PPC: <b>' + (prev.length ? Math.round(conc / prev.length * 100) + '%' : '—') + '</b> (' + conc + ' de ' + prev.length + ' previstas para terminar). Término previsto da obra: <b>' + br(fimPrev) + '</b> (' + esc(poNomeRev(v)) + ': ' + br(v.fim) + ' · base: ' + br(poBase().fim) + ').';
+    poDesenhar();
+  }).catch(function () {});
+}
+/* ---------- comparação */
+function poTelaCmp() {
+  var v = poVig(); if (!v) return '<div class="vazio"><b>Ainda não há linha de base publicada</b>Monte e publique a linha de base na aba Planejar.</div>';
+  var revs = poRevs(), b = poRes('0'), vig = poRes(v.rev), pv = poPrev(), cmpRev = POCMP && POCMP !== v.rev ? poRes(POCMP) : revs.length > 1 ? poRes(revs[revs.length - 2].rev) : b, pg = poProg();
+  var h = (revs.length > 1 ? '<div class="barra nao-imprime"><label class="info">Comparar a vigente com <select onchange="POCMP=this.value;poDesenhar()">' + revs.filter(function (r) { return r.rev !== v.rev; }).map(function (r) { return '<option value="' + r.rev + '"' + (cmpRev.rev.rev === r.rev ? ' selected' : '') + '>' + esc(poNomeRev(r) + (r.nome && r.nome !== poNomeRev(r) ? ' — ' + r.nome : '')) + '</option>'; }).join('') + '</select></label><button class="btn sec" onclick="window.print()">Imprimir / PDF</button></div>' : '<div class="barra nao-imprime"><span class="info">Só a linha de base publicada por enquanto. Feche semanas no Apontamento para ver a previsão andar.</span><button class="btn sec" onclick="window.print()">Imprimir / PDF</button></div>');
+  h += '<div class="po-kpi"><div><small>Linha de base</small><b>' + br(b.fim) + '</b></div>' + (cmpRev.rev.rev !== '0' ? '<div><small>' + esc(poNomeRev(cmpRev.rev)) + '</small><b>' + br(cmpRev.fim) + '</b>' + poVar(cmpRev.fim, b.fim) + '</div>' : '') +
+    (v.rev === '0' ? '' : '<div><small>' + esc(poNomeRev(v)) + ' (vigente)</small><b>' + br(v.fim) + '</b>' + poVar(v.fim, b.fim) + '</div>') + '<div class="d"><small>Previsão com apontamentos' + (pg.corte ? ' até ' + br(pg.corte) : '') + '</small><b>' + br(pv.fim) + '</b>' + poVar(pv.fim, v.fim) + ' <span class="info">vs ' + (v.rev === '0' ? 'base' : 'vigente') + '</span></div></div>';
+  var lista = vig.lista.map(poLimpa), so = v.rev === '0', mid = !so && cmpRev.rev.rev !== '0'; // só a base: sem colunas repetidas
+  h += '<div class="tabela po-t"><table><thead><tr><th>Atividade</th><th>Situação</th><th>Término base</th>' + (mid ? '<th>' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + (so ? '' : '<th>' + esc(poNomeRev(v)) + '</th>') + '<th>Previsão</th>' + (so ? '' : '<th>Previsão vs vigente</th>') + (mid ? '<th>vs ' + esc(poNomeRev(cmpRev.rev)) + '</th>' : '') + '<th>vs base</th></tr></thead><tbody>' + lista.map(function (a) {
+    var pr = pg.p[a.id];
+    return '<tr><td>' + a.id + ' · ' + esc(a.n) + '</td><td>' + (pr ? '<span class="po-st ' + pr.st + '">' + (pr.st === 'c' ? 'concluída' : 'em andamento') + '</span>' : '<span class="info">não iniciada</span>') + '</td><td>' + (b.F[a.id] ? br(b.F[a.id]) : '<span class="info">nova</span>') + '</td>' + (mid ? '<td>' + br(cmpRev.F[a.id]) + '</td>' : '') + (so ? '' : '<td>' + br(vig.F[a.id]) + '</td>') + '<td><b>' + br(pv.F[a.id]) + '</b></td>' +
+      (so ? '' : '<td>' + poVar(pv.F[a.id], vig.F[a.id]) + '</td>') + (mid ? '<td>' + poVar(pv.F[a.id], cmpRev.F[a.id]) + '</td>' : '') + '<td>' + poVar(pv.F[a.id], b.F[a.id]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += poGantt(lista, [{ k: 'b', r: b }, { k: 'r', r: vig }, { k: 'p', r: pv }]);
+  if (PO.sem.length) {
+    var ss = PO.sem.slice().sort(function (x, y) { return x.si < y.si ? -1 : 1; });
+    h += '<div class="po-box"><h3>Semanas fechadas</h3>' + poTendencia(ss, b.fim) + '<div class="tabela"><table><thead><tr><th>Semana</th><th>Revisão</th><th>PPC</th><th>Concluídas / previstas</th><th>Término previsto</th><th>vs base</th></tr></thead><tbody>' + ss.slice().reverse().map(function (s) {
+      return '<tr><td>' + br(s.si) + ' a ' + br(s.sf) + '</td><td>' + esc(s.rev === '0' ? 'Base' : 'Rev. ' + s.rev) + '</td><td>' + (s.ppc != null ? Math.round(s.ppc * 100) + '%' : '—') + '</td><td>' + s.conc + ' / ' + s.prev + '</td><td>' + br(s.fim) + '</td><td>' + poVar(s.fim, b.fim) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }
+  var mot = {}; PO.apo.forEach(function (x) { if (x.st === 'Não iniciada' && x.mot) mot[x.mot] = (mot[x.mot] || 0) + 1; });
+  var mk = Object.keys(mot).sort(function (a, c) { return mot[c] - mot[a]; });
+  if (mk.length) h += '<div class="po-box"><h3>Por que as atividades não iniciaram</h3>' + mk.map(function (k) { return '<div class="po-bar"><span>' + esc(k) + '</span><s style="width:' + Math.round(mot[k] / mot[mk[0]] * 100) + '%"></s><b>' + mot[k] + '</b></div>'; }).join('') + '</div>';
+  h += '<div class="po-box"><h3>Revisões</h3><ul class="po-revs">' + revs.slice().reverse().map(function (r) { return '<li><b>' + esc(poNomeRev(r)) + '</b> · ' + esc(r.nome) + ' · ' + esc(String(r.data).slice(0, 10).split('-').reverse().join('/')) + ' · término ' + br(r.fim) + (r.obs ? '<br><span class="info">' + esc(r.obs) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>';
+  return h;
+}
+function poTendencia(ss, fimBase) {
+  if (ss.length < 2) return '';
+  var ys = ss.map(function (s) { return poI(s.fim); }).concat([poI(fimBase)]), y0 = Math.min.apply(null, ys) - 2, y1 = Math.max.apply(null, ys) + 2, W = 640, H = 150, x = function (k) { return 40 + k * (W - 60) / (ss.length - 1); }, y = function (v) { return 10 + (y1 - v) / (y1 - y0) * (H - 40); };
+  var pts = ss.map(function (s, k) { return x(k) + ',' + y(poI(s.fim)); }).join(' ');
+  return '<svg class="po-tend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Término previsto da obra a cada semana fechada, comparado à linha de base"><title>Término previsto a cada semana</title>' +
+    '<line x1="40" x2="' + (W - 20) + '" y1="' + y(poI(fimBase)) + '" y2="' + y(poI(fimBase)) + '" class="po-tb"/><text x="' + (W - 20) + '" y="' + (y(poI(fimBase)) - 4) + '" text-anchor="end" class="po-tt">base ' + br(fimBase) + '</text>' +
+    '<polyline points="' + pts + '" class="po-tl"/>' + ss.map(function (s, k) { return '<circle cx="' + x(k) + '" cy="' + y(poI(s.fim)) + '" r="3.5" class="po-tp"><title>' + br(s.si) + ': término ' + br(s.fim) + '</title></circle>'; }).join('') +
+    '<text x="40" y="' + (H - 6) + '" class="po-tt">' + br(ss[0].si) + '</text><text x="' + (W - 20) + '" y="' + (H - 6) + '" text-anchor="end" class="po-tt">' + br(ss[ss.length - 1].si) + '</text></svg>';
+}
 </script>
 </body>
 </html>

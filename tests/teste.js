@@ -294,6 +294,43 @@ const fs = require('fs'), path = require('path');
   await p.evaluate(() => { CONC_TAB = true; vTabela(mod('concreto')); }); await p.waitForTimeout(300);
   if (!/Voltar ao painel do concreto/.test(await p.innerText('#main'))) erros.push('concreto: tabela sem voltar');
 
+  // planejamento da obra: linha de base, apontamento semanal, replanejamento e comparação
+  await p.evaluate(() => ir('planobra')); await p.waitForTimeout(400);
+  if (!/Monte a linha de base/.test(await p.innerText('#main'))) erros.push('plano: sem tela inicial');
+  await p.evaluate(() => { poNovo(); PODR.lista = []; PODR.inicio = '2026-11-02'; POCAL = null; poColarAbrir(); });
+  await p.fill('#poCola', ['Fundação;Blocos e baldrame;10', 'Estrutura;Laje Pav 01;8', 'Estrutura;Laje Pav 02;8', 'Alvenaria;Alvenaria Pav 01;12;2TI+3', 'Instalações;Tubulação Pav 01;10;4II+2', 'Acabamento;Reboco Pav 01;8;4TT+4', 'Estrutura;Escada;5;3IT-2'].join('\n'));
+  await p.evaluate(() => poColar()); await p.waitForTimeout(300);
+  const r0 = await p.evaluate(() => { const r = poCalc(PODR.lista, null, '', PODR.inicio); return { S: r.S, F: r.F, fim: r.fim, e: r.erros }; });
+  // 02/11 seg; feriado 20/11. Blocos 02–13/11; Pav01 16–26/11 (pula 20); Pav02 27/11–08/12; Alv (2TI+3) começa 4 dias úteis após 26/11 = 02/12
+  if (r0.F[1] !== '2026-11-13' || r0.S[2] !== '2026-11-16' || r0.F[2] !== '2026-11-26' || r0.S[4] !== '2026-12-02' || r0.S[5] !== '2026-12-04') erros.push('plano: cálculo TI/II errado ' + JSON.stringify(r0));
+  if (r0.F[6] !== r0.S[6] && r0.F[6] < r0.F[4]) erros.push('plano: TT errado');
+  await p.evaluate(() => { PODR.lista[1].p = '3TI'; }); 
+  if (!(await p.evaluate(() => poCalc(PODR.lista, null, '', PODR.inicio).erros.some(e => /círculo/.test(e))))) erros.push('plano: não detectou ciclo');
+  await p.evaluate(() => { PODR.lista[1].p = '1TI'; poDesenhar(); }); await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(out, 'plano_base_rascunho.png'), fullPage: true });
+  await p.evaluate(() => poPublicarAbrir()); await p.click('text=Confirmar publicação'); await p.waitForTimeout(400);
+  const k0 = await p.innerText('#main'); 
+  if (!/Linha de base/i.test(k0) || !/Previsão com apontamentos/i.test(k0)) erros.push('plano: base não publicada');
+  // apontamento da 1ª semana (02–08/11): blocos em andamento
+  await p.evaluate(() => { POT = 'apo'; POSEM = ''; poDesenhar(); }); await p.waitForTimeout(200);
+  if (!/02\/11\/2026 a 08\/11\/2026 \(aberta/.test(await p.innerText('#main'))) erros.push('plano: semana aberta errada');
+  await p.selectOption('.po-t select >> nth=0', 'Em andamento'); await p.fill('.po-t input[aria-label="Início real"] >> nth=0', '2026-11-04');
+  p.once('dialog', d => d.accept()); await p.click('text=Fechar semana e recalcular'); await p.waitForTimeout(400);
+  // 2ª semana: blocos não concluídos e Pav 01 previsto só p/ 16/11 → término empurrado
+  await p.evaluate(() => { POT = 'apo'; poDesenhar(); });
+  await p.screenshot({ path: path.join(out, 'plano_apontamento.png'), fullPage: true });
+  await p.click('text=Fechar semana e recalcular'); 
+  if (!/motivo/i.test(await p.innerText('#poErr').catch(() => '')) && !(await p.evaluate(() => Object.keys(POAP).length))) erros.push('plano: semana 2 sem itens');
+  const fimPrev = await p.evaluate(() => poPrev().fim), fimBase = await p.evaluate(() => poBase().fim);
+  if (!(fimPrev > fimBase)) erros.push('plano: previsão não empurrou o término (' + fimPrev + ' vs ' + fimBase + ')');
+  // replanejamento Rev. 1: aumenta duração da laje 2
+  await p.evaluate(() => { POT = 'plan'; poNovo(); poMud(2, 'dur', 12); poPublicarAbrir(); }); await p.click('text=Confirmar publicação'); await p.waitForTimeout(400);
+  const c1 = await p.innerText('#main');
+  if (!/Rev\. 1 \(vigente\)/i.test(c1) || !/Semanas fechadas|vs base/.test(c1)) erros.push('plano: comparação sem revisão');
+  await p.screenshot({ path: path.join(out, 'plano_comparacao.png'), fullPage: true });
+  await p.evaluate(() => { trocarTema(); poDesenhar(); }); await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(out, 'plano_escuro.png'), fullPage: true }); await p.evaluate(() => trocarTema());
+
   const m = await abrir(390, 844);
   await m.screenshot({ path: path.join(out, 'celular_obras.png') }); await m.click('.obra .abre >> nth=0'); await m.waitForTimeout(600);
   await m.screenshot({ path: path.join(out, 'celular.png'), fullPage: true });
@@ -310,6 +347,8 @@ const fs = require('fs'), path = require('path');
   await m.click('.lt-card >> nth=2'); await m.waitForTimeout(400); await m.screenshot({ path: path.join(out, 'celular_linha_ficha.png') }); await m.evaluate(() => fecharGaveta());
   await m.evaluate(() => ir('concreto')); await m.waitForTimeout(500); await m.screenshot({ path: path.join(out, 'celular_concreto.png'), fullPage: true });
   if (await m.evaluate(() => document.documentElement.scrollWidth > 392)) erros.push('concreto: estoura a largura no celular');
+  await m.evaluate(() => ir('planobra')); await m.waitForTimeout(400); await m.screenshot({ path: path.join(out, 'celular_plano.png'), fullPage: true });
+  if (await m.evaluate(() => document.documentElement.scrollWidth > 392)) erros.push('plano: estoura a largura no celular');
   await m.evaluate(() => menuMob()); await m.waitForTimeout(300); await m.screenshot({ path: path.join(out, 'celular_menu.png') });
   await b.close(); fs.unlinkSync(path.join(dir, '_pagina.html'));
   if (erros.length) { console.error('ERROS:', erros); process.exit(1); }
