@@ -576,6 +576,39 @@
   @media (max-width: 900px) { .lt-lay { grid-template-columns: minmax(0, 1fr); } .lt-lista { max-height: none; } }
   @media (max-width: 640px) { .lt-nm { flex-basis: 110px; } .lt-fundo { left: 110px; } .lt-form { grid-template-columns: 1fr; } .lt-barras div { grid-template-columns: 120px 1fr 26px; } }
   @media print { .lt-card, .lt-tag, .lt-fds { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .lt-lado, .lt-barra { display: none; } .lt-lay { grid-template-columns: 1fr; } }
+  /* Concreto: recebimento e rastreabilidade */
+  .cc-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .cc-kpi > div { background: var(--papel); border: 1px solid var(--linha); border-top: 4px solid var(--tinta); padding: 8px 12px; }
+  .cc-kpi > div.g { border-top-color: var(--verde); } .cc-kpi > div.a { border-top-color: var(--ambar); } .cc-kpi > div.v { border-top-color: var(--verm); }
+  .cc-kpi small { display: block; font-size: 11.5px; color: var(--aco); text-transform: none; } .cc-kpi b { font-family: var(--titulo); font-size: 26px; font-weight: 600; }
+  .cc-lay { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px; align-items: start; } .cc-lay > div { min-width: 0; }
+  .cc-box { background: var(--papel); border: 1px solid var(--linha); padding: 10px 12px; margin-bottom: 12px; }
+  .cc-box h3 { margin: 0 0 8px; font-family: var(--titulo); font-size: 19px; font-weight: 600; }
+  .cc-al { display: block; width: 100%; text-align: left; font: inherit; color: var(--tinta); background: var(--campo); border: 1px solid var(--linha); border-left: 4px solid var(--aco); padding: 6px 10px; margin-bottom: 6px; cursor: pointer; }
+  .cc-al b { display: block; font-size: 13px; } .cc-al span { font-size: 12px; color: var(--aco); }
+  .cc-al.g3 { border-left-color: var(--verm); background: var(--verm-f); } .cc-al.g2 { border-left-color: var(--ambar); } .cc-al.g1 { border-left-color: var(--azul); }
+  .cc-al:hover, .cc-conc:hover { border-color: var(--azul); } .cc-al:focus-visible, .cc-conc:focus-visible, .cc-t tr:focus-visible { outline: 3px solid var(--sinal); outline-offset: 1px; }
+  .cc-conc { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--tinta); background: var(--campo); border: 1px solid var(--linha); border-left: 4px solid var(--verde); padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
+  .cc-conc.a { border-left-color: var(--ambar); } .cc-conc.v { border-left-color: var(--verm); }
+  .cc-data { font-family: var(--titulo); font-size: 17px; font-weight: 600; } .cc-tit b { display: block; } .cc-tit small { color: var(--aco); font-size: 12px; }
+  .cc-res { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+  .cc-ag { list-style: none; margin: 0; padding: 0; } .cc-ag li { padding: 5px 0; border-bottom: 1px solid var(--linha2); font-size: 13px; } .cc-ag small { display: block; color: var(--aco); font-size: 11.5px; }
+  .cc-t tbody tr { cursor: pointer; } .cc-t tbody tr:hover td, .cc-t tbody tr.sel td { background: var(--azul-f); }
+  .cc-mau { color: var(--verm); font-weight: 600; }
+  .cc-rel table { font-size: 11.5px; width: 100%; } .cc-rel th, .cc-rel td { padding: 4px 5px; white-space: normal; }
+  .cc-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: var(--st); color: var(--st-t); white-space: nowrap; }
+  .cc-tag.v { background: var(--verm-f); color: var(--verm); } .cc-tag.a { background: var(--ambar-f); color: var(--ambar); } .cc-tag.g { background: var(--verde-f); color: var(--verde); } .cc-tag.b { background: var(--azul-f); color: var(--azul-t); }
+  .cc-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--aco); margin: 6px 0; }
+  .cc-leg i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 4px; }
+  .cc-crit { background: var(--verm-f); border: 1px solid var(--verm); color: var(--tinta); padding: 8px 10px; margin: 8px 0; font-size: 13px; }
+  .cc-g { max-width: 100%; height: auto; display: block; }
+  .cc-gl { stroke: var(--linha2); stroke-width: 1; } .cc-gt { fill: var(--aco); font-size: 10px; font-family: inherit; }
+  .cc-b7 { fill: var(--s1); opacity: .55; } .cc-b28 { fill: var(--s1); } .cc-bm { fill: var(--verm); } .cc-fck { stroke: var(--tinta); stroke-width: 2; stroke-dasharray: 4 3; }
+  .cc-leg i.cc-l7 { background: var(--s1); opacity: .55; border: 0; } .cc-leg i.cc-l28 { background: var(--s1); border: 0; } .cc-leg i.cc-lm { background: var(--verm); border: 0; } .cc-leg i.cc-lf { height: 0; border: 0; border-top: 2px dashed var(--tinta); }
+  .cc-ass { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px; } .cc-ass div { border-top: 1px solid var(--tinta); padding-top: 4px; font-size: 12px; text-align: center; }
+  @media (max-width: 900px) { .cc-lay { grid-template-columns: minmax(0, 1fr); } .cc-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .cc-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cc-conc { grid-template-columns: 1fr; } .cc-res { grid-column: 1; } }
+  @media print { .cc-kpi > div, .cc-al, .cc-conc, .cc-crit, .cc-g rect { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
@@ -819,7 +852,9 @@ function ir(id) {
   var m = mod(id);
   if (m.mapa) return vUnidades(m);
   if (m.linha && !LT_TABELA) return vLinha(m);
+  if (m.concreto && !CONC_TAB) return vConcreto(m);
   LT_TABELA = false;
+  CONC_TAB = false;
   if (m.tipo === 'tabela') return vTabela(m);
   if (m.tipo === 'consulta') return vConsulta(m);
   if (m.tipo === 'presenca') return vPresenca(m);
@@ -1499,6 +1534,7 @@ function diarioPadronizar(n) {
     '<footer><span style="flex:1"></span><button class="btn sec" onclick="fecharGaveta()">Cancelar</button><button class="btn" onclick="api(\'sisDiarioPadronizar\').then(function(k){fecharGaveta();aviso(k+\' registro(s) ajustado(s).\');vTabela(mod(\'diario\'),true)}).catch(function(e){aviso(\'Não ajustou: \'+(e.message||e),6000)})">Passar para Ocorrências</button></footer>');
 }
 function desenharTabela(m) {
+  if (m.concreto && !CONC_TAB) return desenharConcreto();
   if (m.servicos >= 0 && !ATIV) return carregarAtividades(function () { desenharTabela(m); });
   if (m.dias >= 0 && (VISTA[m.id] || 'quadro') === 'quadro') return desenharQuadro(m);
   var t = CACHE[m.id], q = chave(BUSCA[m.id] || ''), lim = LIMITE[m.id] || 100;
@@ -1521,7 +1557,7 @@ function desenharTabela(m) {
       ATIV.lista.map(function (a) { return a.atividade; }).concat(['Outro (ver Ocorrências)']).filter(function (y) { return usados[y]; }).map(function (y) { return '<option value="' + esc(y) + '"' + (fs === y ? ' selected' : '') + '>' + esc(y) + ' (' + usados[y] + ')</option>'; }).join('') + '</select></label></div>';
   }
   CLASSIF = antigosL;
-  var h = (m.linha ? '<div class="barra nao-imprime"><button class="btn sec" onclick="vLinha(mod(\'' + m.id + '\'))">← Voltar à linha do tempo</button><span class="info">Tabela da aba ' + esc(m.aba) + '</span></div>' : '') + (m.mapa ? '<div class="barra nao-imprime"><button class="btn sec" onclick="UN_VISTA=\'mapa\';vUnidades(mod(\'' + m.id + '\'))">← Voltar ao mapa</button><span class="info">Tabela da aba ' + esc(m.aba) + '</span></div>' : '') + (m.dias >= 0 ? abasVista(m) : '') + filtroData + (antigos ? '<div class="aviso-orc nao-imprime">' + antigos + ' registro(s) antigo(s) têm "Serviços executados" em texto livre. <button class="btn sec peq" onclick="diarioClassificar()">Classificar pela lista do Cronograma</button></div>' : '') +
+  var h = (m.linha ? '<div class="barra nao-imprime"><button class="btn sec" onclick="vLinha(mod(\'' + m.id + '\'))">← Voltar à linha do tempo</button><span class="info">Tabela da aba ' + esc(m.aba) + '</span></div>' : '') + (m.concreto ? '<div class="barra nao-imprime"><button class="btn sec" onclick="vConcreto(mod(\'concreto\'))">← Voltar ao painel do concreto</button><span class="info">Todas as cargas da aba ' + esc(m.aba) + '</span></div>' : '') + (m.mapa ? '<div class="barra nao-imprime"><button class="btn sec" onclick="UN_VISTA=\'mapa\';vUnidades(mod(\'' + m.id + '\'))">← Voltar ao mapa</button><span class="info">Tabela da aba ' + esc(m.aba) + '</span></div>' : '') + (m.dias >= 0 ? abasVista(m) : '') + filtroData + (antigos ? '<div class="aviso-orc nao-imprime">' + antigos + ' registro(s) antigo(s) têm "Serviços executados" em texto livre. <button class="btn sec peq" onclick="diarioClassificar()">Classificar pela lista do Cronograma</button></div>' : '') +
     '<div class="barra"><input type="search" id="buscaTab" aria-label="Buscar nesta lista" placeholder="Buscar nesta lista…" value="' + esc(BUSCA[m.id] || '') + '" oninput="BUSCA[\'' + m.id + '\']=this.value;desenharTabela(mod(\'' + m.id + '\'));manterFoco(\'#buscaTab\')">' +
     '<span class="info">' + ls.length + ' registro(s)</span><span class="esp"></span>' +
     '<button class="btn sec" onclick="vTabela(mod(\'' + m.id + '\'),true)">Atualizar</button>' +
@@ -1586,6 +1622,7 @@ function abrirLinha(id, linha, pre) {
     if (m.descricao === c.i) return '<div class="campo"><label for="' + idc + '">' + esc(c.nome) + '</label><textarea id="' + idc + '" rows="4" placeholder="Ex.: Demolição do muro de divisa lado esquerdo, trecho de 6 m. Chuva às 14h parou o serviço.">' + esc(v) + '</textarea><div class="aj">Descreva o que foi executado (onde e o quê) e as ocorrências do dia: visitas, acidentes, falta de material, chuva.</div></div>';
     if (m.fotos === c.i) return '<input type="hidden" id="' + idc + '" value="' + esc(v) + '">' + blocoFotos(id, linha); // coluna de fotos vira o bloco de fotos
     if (c.tipo === 'data') ctl = '<input id="' + idc + '" type="date" value="' + esc(String(v).slice(0, 10)) + '">';
+    else if (c.tipo === 'hora') ctl = '<input id="' + idc + '" type="time" value="' + esc(String(v).slice(0, 5).replace(/^(\d):/, '0$1:')) + '">';
     else if (c.opcoes.length && c.opcoes.length <= 12) ctl = '<select id="' + idc + '">' + opts(v && c.opcoes.indexOf(v) < 0 ? [v].concat(c.opcoes) : c.opcoes, v, '') + '</select>';
     else if (c.opcoes.length) ctl = '<input id="' + idc + '" list="l' + c.i + '" value="' + esc(v) + '" placeholder="Escolha ou digite"><datalist id="l' + c.i + '">' + c.opcoes.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
     else if (/descri|ocorr|observ|serviços exec|pendênc|o que |motivo|justific|precisa antes/i.test(c.nome)) ctl = '<textarea id="' + idc + '">' + esc(v) + '</textarea>';
@@ -1672,7 +1709,7 @@ function salvarLinha(id, linha) {
   t.cols.forEach(function (c) {
     if (c.auto) return;
     var e = el('c' + c.i); if (!e) return;
-    var velho = valorCampo(c, l.v[c.i]); if (c.tipo === 'data') velho = String(velho).slice(0, 10);
+    var velho = valorCampo(c, l.v[c.i]); if (c.tipo === 'data') velho = String(velho).slice(0, 10); if (c.tipo === 'hora') velho = String(velho).slice(0, 5).replace(/^(\d):/, '0$1:');
     if (String(e.value) !== String(velho)) { mud[c.i] = e.value; n++; }
   });
   var lote = mod(id).servicos >= 0 ? loteEscolhido() : null;
@@ -2382,6 +2419,140 @@ function ltRegistrar(linha) {
   if (!t) { err.textContent = 'Escreva o que aconteceu.'; el('lhTxt').focus(); return; }
   if (tp === 'Atraso' && !mot) { err.textContent = 'Escolha o motivo do atraso.'; el('lhMot').focus(); return; }
   chamar('sisTarefaRegistrar', linha, tp, t, tp === 'Atraso' ? mot : '').then(function (r) { LT = r; aviso('Registrado no histórico.', 2500); ltFicha(linha); }).catch(function () {});
+}
+/* ---------------------------------------------------------------- CONCRETO: RECEBIMENTO E RASTREABILIDADE */
+var CONC_TAB = false, CONC_F = { de: '', ate: '', q: '' }, CONC_MAX = 150;
+function vConcreto(m) {
+  CONC_TAB = false;
+  el('main').innerHTML = carimbo(m.titulo, m.serve, ['Aba da planilha', m.aba]) + '<div class="corpo"><div id="area"><div class="vazio"><b>Carregando o controle de concreto…</b></div></div>' + guia(m) + '</div>';
+  chamar('sisConcretoPreparar').then(function (t) {
+    if (t.falta) { el('area').innerHTML = '<div class="vazio"><b>A aba "Controle de Concreto" ainda não existe nesta obra</b>Peça para alguém com perfil de gravação abrir esta tela uma vez: o sistema cria a aba no modelo da obra.</div>'; return; }
+    CACHE[m.id] = t; if (ATUAL === m.id) desenharConcreto();
+  }).catch(function () {});
+}
+function ccCol(t, L) { for (var k = 0; k < t.cols.length; k++) if (t.cols[k].letra === L) return t.cols[k]; return null; }
+function ccNum(x) { if (typeof x === 'number') return x; var s = String(x == null ? '' : x).trim(); if (!s) return null; var n = Number(s.replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+function ccMin(h) { var m = String(h || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function ccTol(s) { // "12 ± 2", "12+/-2", "12 ±2 cm", "12"
+  var m = String(s || '').replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(?:±|\+\/-|\+-)?\s*(\d+(?:\.\d+)?)?/); if (!m) return null;
+  var c = Number(m[1]), t = m[2] ? Number(m[2]) : 0; return { c: c, min: c - t, max: c + t };
+}
+function ccCargas() {
+  var t = CACHE.concreto, g = function (l, L) { var c = ccCol(t, L); return c ? l.v[c.i] : ''; }, h = hoje();
+  return t.linhas.map(function (l) {
+    var c = { linha: l.linha, data: String(g(l, 'B') || '').slice(0, 10), nf: g(l, 'C'), usina: g(l, 'D'), elem: String(g(l, 'E') || '').trim(), local: g(l, 'F'), vol: ccNum(g(l, 'G')), fck: ccNum(g(l, 'H')),
+      slp: g(l, 'I'), sla: ccNum(g(l, 'J')), saida: g(l, 'K'), cheg: g(l, 'L'), ini: g(l, 'M'), fim: g(l, 'N'), cps: g(l, 'O'), r7: ccNum(g(l, 'P')), r28: ccNum(g(l, 'Q')), st: String(g(l, 'R') || ''), resp: g(l, 'S'), obs: g(l, 'T'), al: [] };
+    var tol = ccTol(c.slp); c.tol = tol;
+    if (tol && c.sla != null && (c.sla < tol.min || c.sla > tol.max)) c.al.push({ g: 2, t: 'Slump ' + fmtN(c.sla) + ' cm fora do pedido (' + c.slp + ')' });
+    var s = ccMin(c.saida), f = ccMin(c.fim); c.tempo = s != null && f != null ? (f - s + 1440) % 1440 : null;
+    if (c.tempo != null && c.tempo > CONC_MAX) c.al.push({ g: 2, t: 'Tempo usina → fim da descarga de ' + c.tempo + ' min (limite ' + CONC_MAX + ')' });
+    if (c.r28 != null && c.fck != null && c.r28 < c.fck) c.al.push({ g: 3, t: 'Resistência de 28 dias ' + fmtN(c.r28) + ' MPa abaixo do fck ' + fmtN(c.fck) });
+    if (c.data) { c.d7 = somaDias(c.data, 7); c.d28 = somaDias(c.data, 28);
+      if (c.r7 == null && c.d7 < h && c.r28 == null) c.al.push({ g: 1, t: 'Rompimento de 7 dias venceu em ' + br(c.d7) + ' sem resultado' });
+      if (c.r28 == null && c.d28 < h) c.al.push({ g: 2, t: 'Rompimento de 28 dias venceu em ' + br(c.d28) + ' sem resultado' }); }
+    c.sug = c.r28 != null && c.fck != null ? (c.r28 >= c.fck ? 'Aprovado' : 'Reprovado') : 'Pendente';
+    if (/reprov/i.test(c.st)) c.sug = 'Reprovado';
+    c.grav = c.al.reduce(function (m, a) { return Math.max(m, a.g); }, 0);
+    return c;
+  });
+}
+function fmtN(n) { return n == null ? '—' : String(Math.round(n * 10) / 10).replace('.', ','); }
+function ccSt(s) { var k = /reprov/i.test(s) ? 'v' : /aprov/i.test(s) ? 'g' : s ? 'a' : ''; return s ? '<span class="cc-tag ' + k + '">' + esc(s) + '</span>' : '<span class="info">—</span>'; }
+function ccGrupos(cs) {
+  var gr = {}, ord = [];
+  cs.forEach(function (c) { var k = c.data + '|' + chave(c.elem); if (!gr[k]) { gr[k] = { k: k, data: c.data, elem: c.elem, cs: [] }; ord.push(gr[k]); } gr[k].cs.push(c); });
+  ord.forEach(function (g) { g.vol = g.cs.reduce(function (s, c) { return s + (c.vol || 0); }, 0); g.grav = g.cs.reduce(function (m, c) { return Math.max(m, c.grav); }, 0);
+    g.ap = g.cs.filter(function (c) { return c.sug === 'Aprovado'; }).length; g.rp = g.cs.filter(function (c) { return c.sug === 'Reprovado'; }).length; g.pe = g.cs.length - g.ap - g.rp;
+    var fk = g.cs.map(function (c) { return c.fck; }).filter(function (x) { return x != null; }); g.fck = fk.length ? Math.max.apply(null, fk) : null;
+    g.usinas = g.cs.map(function (c) { return c.usina; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(', '); });
+  return ord.sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+}
+function desenharConcreto() {
+  var t = CACHE.concreto; if (!t || !el('area')) return;
+  var todas = ccCargas(), f = CONC_F, q = chave(f.q);
+  var cs = todas.filter(function (c) { return (!f.de || c.data >= f.de) && (!f.ate || c.data <= f.ate) && (!q || chave(c.elem + ' ' + c.local + ' ' + c.nf + ' ' + c.cps).indexOf(q) >= 0); });
+  var vol = cs.reduce(function (s, c) { return s + (c.vol || 0); }, 0), ap = cs.filter(function (c) { return c.sug === 'Aprovado'; }).length, rp = cs.filter(function (c) { return c.sug === 'Reprovado'; }).length;
+  var h7 = hoje(), prox = []; cs.forEach(function (c) { if (c.d7 && c.r7 == null && c.r28 == null && c.d7 >= h7) prox.push({ d: c.d7, c: c, i: '7 dias' }); if (c.d28 && c.r28 == null && c.d28 >= h7) prox.push({ d: c.d28, c: c, i: '28 dias' }); });
+  prox.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  var h = '<div class="abas-pres nao-imprime" role="tablist"><button role="tab" class="on" aria-selected="true">Painel</button><button role="tab" aria-selected="false" onclick="CONC_TAB=true;vTabela(mod(\'concreto\'))">Tabela (todas as cargas)</button></div>';
+  h += '<div class="cc-kpi"><div><small>Volume recebido</small><b>' + fmtN(vol) + ' m³</b></div><div><small>Cargas recebidas</small><b>' + cs.length + '</b></div><div class="g"><small>Aprovadas</small><b>' + ap + '</b></div>' +
+    '<div class="a"><small>Pendentes</small><b>' + (cs.length - ap - rp) + '</b></div><div class="v"><small>Reprovadas</small><b>' + rp + '</b></div></div>';
+  h += '<div class="barra nao-imprime"><label class="info">De <input type="date" value="' + f.de + '" onchange="CONC_F.de=this.value;desenharConcreto()"></label><label class="info">até <input type="date" value="' + f.ate + '" onchange="CONC_F.ate=this.value;desenharConcreto()"></label>' +
+    '<input type="search" placeholder="Buscar pavimento, eixo, NF ou CP" value="' + esc(f.q) + '" onchange="CONC_F.q=this.value;desenharConcreto()" style="flex:1;min-width:200px">' +
+    (PM.grava ? '<button class="btn so-grava" onclick="ccNova()">+ Nova carga (caminhão)</button>' : '') + '</div>';
+  var al = []; cs.forEach(function (c) { c.al.forEach(function (a) { al.push({ g: a.g, t: a.t, c: c }); }); }); al.sort(function (a, b) { return b.g - a.g || (a.c.data < b.c.data ? 1 : -1); });
+  h += '<div class="cc-lay"><div>';
+  h += '<section class="cc-box"><h3>Alertas</h3>' + (al.length ? al.slice(0, 12).map(function (a) {
+    return '<button class="cc-al g' + a.g + '" onclick="ccFicha(\'' + esc(a.c.data + '|' + chave(a.c.elem)) + '\',' + a.c.linha + ')"><b>' + esc(a.t) + '</b><span>' + br(a.c.data) + ' · ' + esc(a.c.elem || 'sem elemento') + ' · ' + esc(a.c.nf || 'sem NF') +
+      (a.g === 3 ? ' · <u>lançado em: ' + esc(a.c.local || 'local não informado') + '</u>' : '') + '</span></button>'; }).join('') + (al.length > 12 ? '<p class="info">e mais ' + (al.length - 12) + '…</p>' : '') : '<p class="info">Nenhum alerta. Slump, tempos e resultados dentro do pedido.</p>') + '</section>';
+  var gs = ccGrupos(cs);
+  h += '<section class="cc-box"><h3>Concretagens</h3>' + (gs.length ? gs.map(function (g) {
+    return '<button class="cc-conc' + (g.grav >= 3 ? ' v' : g.grav ? ' a' : '') + '" onclick="ccFicha(\'' + esc(g.k) + '\')"><span class="cc-data">' + br(g.data) + '</span><span class="cc-tit"><b>' + esc(g.elem || 'Sem elemento informado') + '</b>' +
+      '<small>' + g.cs.length + ' caminhão(ões) · ' + fmtN(g.vol) + ' m³' + (g.fck != null ? ' · fck ' + fmtN(g.fck) + ' MPa' : '') + (g.usinas ? ' · ' + esc(g.usinas) : '') + '</small></span>' +
+      '<span class="cc-res">' + (g.rp ? '<span class="cc-tag v">' + g.rp + ' reprovada(s)</span>' : '') + (g.pe ? '<span class="cc-tag a">' + g.pe + ' pendente(s)</span>' : '') + (g.ap ? '<span class="cc-tag g">' + g.ap + ' aprovada(s)</span>' : '') + '</span></button>';
+  }).join('') : '<div class="vazio"><b>Nenhuma carga registrada' + (todas.length ? ' neste filtro' : '') + '</b>' + (PM.grava ? 'Use "+ Nova carga" quando o primeiro caminhão chegar.' : '') + '</div>') + '</section>';
+  h += '</div><aside class="cc-box"><h3>Rompimentos a vencer</h3>' + (prox.length ? '<ul class="cc-ag">' + prox.slice(0, 15).map(function (p) {
+    var dd = Math.round((new Date(p.d + 'T12:00:00') - new Date(h7 + 'T12:00:00')) / 864e5);
+    return '<li><span class="cc-tag ' + (dd <= 2 ? 'a' : 'b') + '">' + br(p.d) + '</span> ' + p.i + ' · ' + esc(p.c.cps || p.c.nf || 'CP') + '<small>' + esc(p.c.elem) + '</small></li>'; }).join('') + '</ul>' : '<p class="info">Nada previsto: todos os corpos de prova já têm resultado.</p>') +
+    '<p class="info">Datas pela data da concretagem + 7 e + 28 dias. Cobre o laudo do laboratório nesses dias.</p></aside></div>';
+  h += '<p class="info">Verificações do sistema: slump medido dentro da tolerância do pedido; até ' + CONC_MAX + ' min entre a saída da usina e o fim da descarga; resistência de 28 dias ≥ fck. O status gravado na planilha é o que vale; a tela só avisa quando os números indicam outra coisa.</p>';
+  el('area').innerHTML = h;
+}
+function ccNova(base) {
+  var t = CACHE.concreto, pre = {}, put = function (L, v) { var c = ccCol(t, L); if (c && v != null && v !== '') pre[c.i] = v; };
+  put('B', base ? base.data : hoje());
+  if (base) { put('D', base.usina); put('E', base.elem); put('H', base.fck); put('I', base.slp); put('S', base.resp); }
+  put('R', 'Pendente');
+  abrirLinha('concreto', 0, pre);
+}
+function ccFicha(k, marcar) {
+  var gs = ccGrupos(ccCargas()), g = gs.filter(function (x) { return x.k === k; })[0]; if (!g) return;
+  var cs = g.cs.slice().sort(function (a, b) { return (ccMin(a.saida) || 0) - (ccMin(b.saida) || 0) || a.linha - b.linha; });
+  var ult = cs[cs.length - 1], ok28 = cs.filter(function (c) { return c.r28 != null; });
+  var h = '<header><h2>' + esc(g.elem || 'Concretagem') + ' <span class="cc-tag">' + br(g.data) + '</span></h2><div class="info">' + cs.length + ' caminhão(ões) · ' + fmtN(g.vol) + ' m³' + (g.usinas ? ' · ' + esc(g.usinas) : '') + '</div></header><div class="conteudo">';
+  h += '<dl class="u-cad"><div><dt>fck pedido</dt><dd>' + fmtN(g.fck) + ' MPa</dd></div><div><dt>Slump do pedido</dt><dd>' + esc(cs[0].slp || '—') + '</dd></div><div><dt>Horário</dt><dd>' + esc((cs[0].saida || '?') + ' → ' + (ult.fim || '?')) + '</dd></div>' +
+    '<div><dt>Resultados de 28 dias</dt><dd>' + ok28.length + ' de ' + cs.length + '</dd></div></dl>';
+  var crit = cs.filter(function (c) { return c.grav >= 3; });
+  if (crit.length) h += '<div class="cc-crit">' + crit.map(function (c) { return '<b>' + esc(c.nf || 'Caminhão') + ':</b> 28 dias = ' + fmtN(c.r28) + ' MPa (fck ' + fmtN(c.fck) + '). Concreto lançado em <b>' + esc(c.local || 'local não informado') + '</b>. Avise o projetista estrutural e avalie extração de testemunhos.'; }).join('<br>') + '</div>';
+  h += '<div class="secao">Caminhões<small>Toque numa linha para editar ou lançar resultado.</small></div><div class="tabela"><table class="cc-t"><thead><tr><th>NF</th><th>Lançado em</th><th>m³</th><th>Slump</th><th>Usina → fim</th><th>CPs</th><th>7 d</th><th>28 d</th><th>Status</th></tr></thead><tbody>' + cs.map(function (c) {
+    var sl = c.tol && c.sla != null && (c.sla < c.tol.min || c.sla > c.tol.max), tp = c.tempo != null && c.tempo > CONC_MAX, b28 = c.r28 != null && c.fck != null && c.r28 < c.fck;
+    return '<tr class="' + (marcar === c.linha ? 'sel' : '') + '" tabindex="0" onclick="abrirLinha(\'concreto\',' + c.linha + ')" onkeydown="if(event.key===\'Enter\')abrirLinha(\'concreto\',' + c.linha + ')"><td>' + esc(c.nf || '—') + '</td><td>' + esc(c.local || '—') + '</td><td class="num">' + fmtN(c.vol) + '</td>' +
+      '<td class="' + (sl ? 'cc-mau' : '') + '">' + fmtN(c.sla) + '</td><td class="' + (tp ? 'cc-mau' : '') + '">' + (c.tempo != null ? c.tempo + ' min' : '—') + '</td><td>' + esc(c.cps || '—') + '</td><td class="num">' + fmtN(c.r7) + '</td>' +
+      '<td class="num ' + (b28 ? 'cc-mau' : '') + '">' + fmtN(c.r28) + '</td><td>' + ccSt(c.st || c.sug) + (c.st && c.st !== c.sug ? ' <span class="info" title="Pelos números o sistema indicaria outro status">(números: ' + c.sug + ')</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += '<div class="secao">Resistência por caminhão</div>' + ccGrafico(cs);
+  var obs = cs.filter(function (c) { return String(c.obs || '').trim(); });
+  if (obs.length) h += '<div class="secao">Observações</div>' + obs.map(function (c) { return '<p style="margin:4px 0"><b>' + esc(c.nf || '') + ':</b> ' + esc(c.obs) + '</p>'; }).join('');
+  h += '</div><footer>' + (PM.grava ? '<button class="btn sec so-grava" onclick="fecharGaveta();ccNova(CC_BASE)">+ Nova carga desta concretagem</button>' : '') + '<button class="btn sec" onclick="ccRelatorio(\'' + esc(k) + '\')">Relatório (PDF)</button><span style="flex:1"></span><button class="btn" onclick="fecharGaveta()">Fechar</button></footer>';
+  CC_BASE = ult; abrirGaveta(h, true); el('gaveta').classList.add('larga');
+}
+var CC_BASE = null;
+function ccGrafico(cs) {
+  var vals = cs.map(function (c) { return [c.r7, c.r28, c.fck]; }), mx = 0; vals.forEach(function (v) { v.forEach(function (x) { if (x != null && x > mx) mx = x; }); });
+  if (!mx) return '<p class="info">Sem resultados de laboratório ainda.</p>';
+  mx = Math.ceil(mx * 1.15 / 5) * 5; var W = Math.max(320, cs.length * 56 + 50), H = 190, x0 = 38, y = function (v) { return 160 - v / mx * 140; }, bw = 16;
+  var s = '<svg class="cc-g" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Resistência de 7 e 28 dias de cada caminhão comparada ao fck"><title>Resistência por caminhão</title>';
+  for (var k = 0; k <= mx; k += mx > 40 ? 10 : 5) s += '<line x1="' + x0 + '" x2="' + (W - 6) + '" y1="' + y(k) + '" y2="' + y(k) + '" class="cc-gl"/><text x="' + (x0 - 5) + '" y="' + (y(k) + 4) + '" text-anchor="end" class="cc-gt">' + k + '</text>';
+  cs.forEach(function (c, i) {
+    var cx = x0 + 14 + i * 56;
+    if (c.r7 != null) s += '<rect x="' + cx + '" y="' + y(c.r7) + '" width="' + bw + '" height="' + (160 - y(c.r7)) + '" rx="2" class="cc-b7"><title>' + esc(c.nf) + ' — 7 dias: ' + fmtN(c.r7) + ' MPa</title></rect>';
+    if (c.r28 != null) s += '<rect x="' + (cx + bw + 2) + '" y="' + y(c.r28) + '" width="' + bw + '" height="' + (160 - y(c.r28)) + '" rx="2" class="' + (c.fck != null && c.r28 < c.fck ? 'cc-bm' : 'cc-b28') + '"><title>' + esc(c.nf) + ' — 28 dias: ' + fmtN(c.r28) + ' MPa</title></rect>';
+    if (c.fck != null) s += '<line x1="' + (cx - 4) + '" x2="' + (cx + 2 * bw + 6) + '" y1="' + y(c.fck) + '" y2="' + y(c.fck) + '" class="cc-fck"/>';
+    s += '<text x="' + (cx + bw) + '" y="176" text-anchor="middle" class="cc-gt">' + esc(String(c.nf || i + 1).replace(/^NF\s*/i, '').slice(-6)) + '</text>';
+  });
+  return s + '</svg><div class="cc-leg"><span><i class="cc-l7"></i>7 dias</span><span><i class="cc-l28"></i>28 dias</span><span><i class="cc-lm"></i>28 dias abaixo do fck</span><span><i class="cc-lf"></i>fck pedido</span><span>Eixo: MPa · embaixo: nº da NF</span></div>';
+}
+function ccRelatorio(k) {
+  var g = ccGrupos(ccCargas()).filter(function (x) { return x.k === k; })[0]; if (!g) return; fecharGaveta();
+  var cs = g.cs.slice().sort(function (a, b) { return (ccMin(a.saida) || 0) - (ccMin(b.saida) || 0); });
+  var h = '<div class="rel-acoes nao-imprime"><button class="btn sec" onclick="desenharConcreto()">← Voltar ao painel</button><button class="btn" onclick="window.print()">Imprimir / salvar PDF</button><span class="info">No celular: Compartilhar → Imprimir → Salvar como PDF.</span></div>' +
+    '<div class="rel"><h2 style="font-family:var(--titulo);margin:0">Relatório de concretagem — ' + esc(g.elem) + '</h2><p class="info" style="margin:2px 0 10px">' + esc(D.obra || '') + ' · ' + br(g.data) + ' · ' + cs.length + ' caminhão(ões) · ' + fmtN(g.vol) + ' m³ · ' + esc(g.usinas) + '</p>' +
+    '<div class="tabela cc-rel"><table class="cc-t"><thead><tr><th>NF / romaneio</th><th>Lançado em</th><th>m³</th><th>fck</th><th>Slump pedido / medido</th><th>Usina → fim da descarga</th><th>CPs</th><th>7 d</th><th>28 d</th><th>Status</th></tr></thead><tbody>' +
+    cs.map(function (c) { return '<tr><td>' + [c.nf, c.local].map(esc).join('</td><td>') + '</td><td class="num">' + fmtN(c.vol) + '</td><td class="num">' + fmtN(c.fck) + '</td><td>' + esc(c.slp) + ' / ' + fmtN(c.sla) + '</td><td>' +
+      esc((c.saida || '—') + ' → ' + (c.fim || '—')) + (c.tempo != null ? ' (' + c.tempo + ' min)' : '') + '</td><td>' + esc(c.cps) + '</td><td class="num">' + fmtN(c.r7) + '</td><td class="num">' + fmtN(c.r28) + '</td><td>' + esc(c.st || c.sug) + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="info">Recebido por: ' + esc(cs.map(function (c) { return c.resp; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(', ') || '—') + '</p>' + ccGrafico(cs) +
+    (cs.some(function (c) { return c.al.length; }) ? '<h3 style="font-family:var(--titulo)">Ocorrências</h3><ul>' + cs.map(function (c) { return c.al.map(function (a) { return '<li><b>' + esc(c.nf) + '</b> (' + esc(c.local || '') + '): ' + esc(a.t) + '</li>'; }).join(''); }).join('') + '</ul>' : '') +
+    '<div class="cc-ass"><div>Recebimento / engenharia</div><div>Laboratório de controle tecnológico</div></div></div>';
+  el('area').innerHTML = h; window.scrollTo(0, 0);
 }
 function vUnidades(m) {
   el('main').innerHTML = carimbo('Mapa de controle das unidades', 'Acompanhe a evolução física, os serviços executados, as pendências e as vistorias de cada unidade do empreendimento.', ['Aba da planilha', m.aba]) +

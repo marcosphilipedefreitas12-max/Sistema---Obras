@@ -272,6 +272,26 @@ const fs = require('fs'), path = require('path');
   await p.screenshot({ path: path.join(out, 'linha_tempo_escuro.png'), fullPage: true }); await p.evaluate(() => trocarTema());
   await p.click('text=Tabela >> nth=0').catch(() => {}); await p.evaluate(() => { LT_TABELA = true; vTabela(mod('cronograma')); }); await p.waitForTimeout(400);
   if (!/Voltar à linha do tempo/.test(await p.innerText('#main'))) erros.push('linha do tempo: tabela sem botão de voltar');
+  // concreto: recebimento e rastreabilidade
+  await p.evaluate(() => ir('concreto')); await p.waitForTimeout(500);
+  const cc = await p.innerText('#area');
+  if (!/Volume recebido/.test(cc) || !/51,5 m³/.test(cc)) erros.push('concreto: indicadores errados');
+  if (!/abaixo do fck/.test(cc) || !/Slump 15 cm fora/.test(cc)) erros.push('concreto: alertas faltando');
+  if ((await p.locator('.cc-conc').count()) !== 3) erros.push('concreto: concretagens agrupadas errado');
+  await p.screenshot({ path: path.join(out, 'concreto_painel.png'), fullPage: true });
+  await p.click('.cc-conc >> text=Laje Pav 02'); await p.waitForTimeout(400);
+  const fc = await p.innerText('#gaveta');
+  if (!/vigas V12 a V15/.test(fc) || !/Resistência por caminhão/.test(fc)) erros.push('concreto: ficha sem rastreio');
+  await p.screenshot({ path: path.join(out, 'concreto_ficha.png') });
+  await p.click('#gaveta .btn.sec >> text=Nova carga'); await p.waitForTimeout(400);
+  if (!(await p.inputValue('#gaveta input[type=date]')).startsWith('2026-10-15') || (await p.locator('#gaveta input[type=time]').count()) !== 4) erros.push('concreto: nova carga sem dados da concretagem ou sem campos de hora');
+  await p.evaluate(() => fecharGaveta());
+  await p.evaluate(() => { const g = ccGrupos(ccCargas()).find(x => /Pav 02/.test(x.elem)); ccRelatorio(g.k); }); await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(out, 'concreto_relatorio.png'), fullPage: true });
+  await p.evaluate(() => { trocarTema(); vConcreto(mod('concreto')); }); await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(out, 'concreto_escuro.png'), fullPage: true }); await p.evaluate(() => trocarTema());
+  await p.evaluate(() => { CONC_TAB = true; vTabela(mod('concreto')); }); await p.waitForTimeout(300);
+  if (!/Voltar ao painel do concreto/.test(await p.innerText('#main'))) erros.push('concreto: tabela sem voltar');
 
   const m = await abrir(390, 844);
   await m.screenshot({ path: path.join(out, 'celular_obras.png') }); await m.click('.obra .abre >> nth=0'); await m.waitForTimeout(600);
@@ -287,6 +307,8 @@ const fs = require('fs'), path = require('path');
   await m.evaluate(() => ir('cronograma')); await m.waitForTimeout(500); await m.screenshot({ path: path.join(out, 'celular_linha_tempo.png'), fullPage: true });
   if (await m.evaluate(() => document.documentElement.scrollWidth > 392)) erros.push('linha do tempo: estoura a largura no celular');
   await m.click('.lt-card >> nth=2'); await m.waitForTimeout(400); await m.screenshot({ path: path.join(out, 'celular_linha_ficha.png') }); await m.evaluate(() => fecharGaveta());
+  await m.evaluate(() => ir('concreto')); await m.waitForTimeout(500); await m.screenshot({ path: path.join(out, 'celular_concreto.png'), fullPage: true });
+  if (await m.evaluate(() => document.documentElement.scrollWidth > 392)) erros.push('concreto: estoura a largura no celular');
   await m.evaluate(() => menuMob()); await m.waitForTimeout(300); await m.screenshot({ path: path.join(out, 'celular_menu.png') });
   await b.close(); fs.unlinkSync(path.join(dir, '_pagina.html'));
   if (erros.length) { console.error('ERROS:', erros); process.exit(1); }

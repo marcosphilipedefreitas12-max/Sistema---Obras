@@ -128,6 +128,15 @@ var SIS_MODULOS = [
     mostrar: ['A', 'B', 'C', 'D', 'E', 'G', 'I'], ordem: 'desc',
     serve: 'Não conformidades avulsas, vistas fora de um checklist.', quando: 'Quando encontrar um problema em campo.',
     passos: ['Data, serviço, local e o que foi visto.', 'Resultado, responsável pela correção e prazo.', 'Data da reinspeção quando corrigido.'] },
+  { id: 'concreto', grupo: 'qual', aba: 'Controle de Concreto', tipo: 'tabela', concreto: true, criar: true, hdr: 8, ini: 9, fim: 1008, chave: 'B', ult: 'T',
+    mostrar: ['B', 'C', 'E', 'G', 'J', 'P', 'Q', 'R'], ordem: 'desc', titulo: 'Concreto — recebimento e rastreabilidade',
+    serve: 'Cada caminhão de concreto: nota fiscal, onde foi lançado, slump, tempos e corpos de prova até o resultado de 28 dias.',
+    quando: 'No dia da concretagem, a cada caminhão que chega. Depois, quando o laboratório mandar os rompimentos de 7 e 28 dias.',
+    passos: ['Ao chegar o caminhão: nota fiscal, usina, elemento/pavimento e eixos onde vai ser lançado, volume, fck e slump do pedido.',
+             'Meça o slump antes de descarregar e anote os horários (saída da usina, chegada, início e fim da descarga).',
+             'Identifique os corpos de prova moldados daquele caminhão (ex.: CP-01A / CP-01B).',
+             'Quando chegar o laudo, lance a resistência de 7 e de 28 dias e o status (Aprovado / Pendente / Reprovado).',
+             'Resultado abaixo do fck: a tela mostra exatamente onde aquele caminhão foi lançado, para acionar o projetista.'] },
   { id: 'biblioteca', grupo: 'qual', aba: 'Biblioteca Checklists', tipo: 'tabela', hdr: 4, ini: 5, fim: 299, chave: 'A', ult: 'F',
     mostrar: ['A', 'B', 'C', 'D', 'E'],
     serve: 'Itens e tolerâncias de cada serviço usados nos checklists.', quando: 'Ao ajustar o padrão da empresa.',
@@ -203,9 +212,9 @@ function sisConfig_() {
   var ss = sisSS_();
   var gid = {};
   ss.getSheets().forEach(function (s) { gid[s.getName()] = s.getSheetId(); });
-  var mods = SIS_MODULOS.filter(function (m) { return !m.aba || gid[m.aba] !== undefined; }).map(function (m) {
+  var mods = SIS_MODULOS.filter(function (m) { return !m.aba || gid[m.aba] !== undefined || m.criar; }).map(function (m) {
     return { id: m.id, grupo: m.grupo, custo: !!m.custo, aba: m.aba || '', titulo: m.titulo || m.aba || (m.id === 'demandas' ? 'Demandas' : 'Fornecedores'),
-             tipo: m.tipo, fotos: m.fotos ? sisColNum_(m.fotos) - 1 : -1, dias: m.dias ? sisColNum_(m.dias) - 1 : -1, mapa: !!m.mapa, linha: !!m.linha, local: m.local ? sisColNum_(m.local) - 1 : -1, servicos: m.servicos ? sisColNum_(m.servicos) - 1 : -1, descricao: m.descricao ? sisColNum_(m.descricao) - 1 : -1, serve: m.serve || '', quando: m.quando || '', passos: m.passos || [], novo: m.novo !== false,
+             tipo: m.tipo, fotos: m.fotos ? sisColNum_(m.fotos) - 1 : -1, dias: m.dias ? sisColNum_(m.dias) - 1 : -1, mapa: !!m.mapa, concreto: !!m.concreto, linha: !!m.linha, local: m.local ? sisColNum_(m.local) - 1 : -1, servicos: m.servicos ? sisColNum_(m.servicos) - 1 : -1, descricao: m.descricao ? sisColNum_(m.descricao) - 1 : -1, serve: m.serve || '', quando: m.quando || '', passos: m.passos || [], novo: m.novo !== false,
              link: m.aba ? ss.getUrl() + '#gid=' + gid[m.aba] : '' };
   });
   return { grupos: SIS_GRUPOS, modulos: mods, url: ss.getUrl() };
@@ -248,7 +257,8 @@ function sisAbaLer(id) {
   for (var c = 0; c < nc; c++) {
     if (!String(nomes[c]).trim()) continue;
     var tipo = 'texto', f = String(fmts[c] || '');
-    if (/(^|[^a-z])(d{1,2}|yy|mm\/)/i.test(f) && !/0\.0|#/.test(f)) tipo = 'data';
+    if (/h/i.test(f) && !/d|y/i.test(f)) tipo = 'hora';
+    else if (/(^|[^a-z])(d{1,2}|yy|mm\/)/i.test(f) && !/0\.0|#/.test(f)) tipo = 'data';
     else if (/R\$|#|0/.test(f) && f !== '@') tipo = 'numero';
     var ops = [];
     if (dvs[c]) {
@@ -267,7 +277,7 @@ function sisAbaLer(id) {
   for (var r = 0; r < nl; r++) {
     if (String(disp[r][kc]).trim() === '') continue;
     var bruto = {};
-    cols.forEach(function (col) { var v = vals[r][col.i]; if (!col.auto) bruto[col.i] = v instanceof Date ? sisIso_(v) : v; });
+    cols.forEach(function (col) { var v = vals[r][col.i]; if (!col.auto) bruto[col.i] = col.tipo === 'hora' ? disp[r][col.i] : v instanceof Date ? sisIso_(v) : v; });
     linhas.push({ linha: m.ini + r, d: cols.map(function (col) { return disp[r][col.i]; }), v: bruto });
   }
   if (m.ordem === 'desc') {
@@ -1555,4 +1565,48 @@ function sisTarefaRegistrar(linha, tipo, texto, motivo) {
     sisChGravar_(String(r[0]).trim(), String(r[2]).trim(), tipo, String(texto).trim().slice(0, 2000), motivo || '', '', '');
     return sisLinhaTempo();
   });
+}
+
+/* ---------------------------------------------------------------- CONCRETO: RECEBIMENTO E RASTREABILIDADE */
+/* Aba "Controle de Concreto" no modelo do Marcos: título B2, indicadores B4:Q5, grupos na linha 7, cabeçalho na linha 8
+   (B Data … T Observações), uma linha por caminhão a partir da linha 9. Criada pelo sistema na primeira vez. */
+var SIS_CONC_ABA = 'Controle de Concreto';
+var SIS_CONC_CAB = ['Data', 'NF / Romaneio', 'Usina / Fornecedor', 'Elemento / Pavimento', 'Eixos / Local Específico', 'Volume (m³)', 'fck Especificado (MPa)',
+  'Slump Projeto (cm)', 'Slump Aferido (cm)', 'Saída Usina', 'Chegada Obra', 'Início Descarga', 'Fim Descarga', 'Identificação dos CPs', 'Resistência 7d (MPa)',
+  'Resistência 28d (MPa)', 'Status', 'Responsável / Recebedor', 'Observações'];
+var SIS_CONC_NOTAS = { 1: 'Data da concretagem (dia em que o caminhão chegou).', 4: 'Laje, pilares, vigas, blocos… e o pavimento. Ex.: Laje Pav 05 e vigas V01–V12.',
+  5: 'Onde ESTE caminhão foi lançado (eixos ou trecho). É o que permite achar a peça se o resultado vier baixo. Ex.: Eixos A–C / 1–3.',
+  8: 'Do pedido / projeto, com a tolerância. Ex.: 12 ± 2', 9: 'Medido no recebimento, antes de descarregar.', 10: 'Hora que consta na nota (saída da usina).',
+  14: 'Códigos dos corpos de prova moldados deste caminhão. Ex.: CP-01A / CP-01B', 17: 'Aprovado, Pendente (aguardando rompimento) ou Reprovado.' };
+function sisConcretoCriar_(ss) {
+  var sh = ss.insertSheet(SIS_CONC_ABA), N = 1008;
+  sh.getRange('B2').setValue('CONTROLE DE CONCRETO E RASTREABILIDADE TECNOLÓGICA').setFontSize(14).setFontWeight('bold');
+  var kp = [['B', 'VOLUME TOTAL RECEBIDO', '=SUM(G9:G' + N + ')'], ['E', 'CARGAS RECEBIDAS', '=COUNTA(B9:B' + N + ')'], ['I', 'CARGAS APROVADAS', '=COUNTIF(R9:R' + N + ',"Aprovado")'],
+    ['M', 'CARGAS PENDENTES', '=COUNTIF(R9:R' + N + ',"Pendente")'], ['Q', 'CARGAS REPROVADAS', '=COUNTIF(R9:R' + N + ',"Reprovado")']];
+  kp.forEach(function (k) { sh.getRange(k[0] + '4').setValue(k[1]).setFontWeight('bold').setFontSize(9); sh.getRange(k[0] + '5').setFormula(k[2]).setFontWeight('bold').setFontSize(14); });
+  [['B7:D7', 'DADOS DO ROMANEIO & FORNECEDOR'], ['E7:F7', 'LOCALIZAÇÃO & APLICAÇÃO'], ['G7:J7', 'ESPECIFICAÇÕES & SLUMP'], ['K7:N7', 'CONTROLE DE TEMPO & TRANSPORTE'],
+   ['O7:Q7', 'CONTROLE TECNOLÓGICO (CPs)'], ['R7:T7', 'GESTÃO & RASTREABILIDADE']].forEach(function (g) {
+    sh.getRange(g[0]).merge().setValue(g[1]).setFontWeight('bold').setHorizontalAlignment('center').setBackground('#d9e1f2').setFontColor('#1f3864'); });
+  var cab = sh.getRange(8, 2, 1, SIS_CONC_CAB.length);
+  cab.setValues([SIS_CONC_CAB]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle');
+  Object.keys(SIS_CONC_NOTAS).forEach(function (i) { sh.getRange(8, Number(i) + 1).setNote(SIS_CONC_NOTAS[i]); });
+  sh.getRange('B9:B' + N).setNumberFormat('dd/mm/yyyy');
+  sh.getRange('C9:F' + N).setNumberFormat('@'); sh.getRange('I9:I' + N).setNumberFormat('@'); sh.getRange('O9:O' + N).setNumberFormat('@');
+  sh.getRange('G9:G' + N).setNumberFormat('0.0'); sh.getRange('H9:H' + N).setNumberFormat('0'); sh.getRange('J9:J' + N).setNumberFormat('0.0');
+  sh.getRange('K9:N' + N).setNumberFormat('hh:mm'); sh.getRange('P9:Q' + N).setNumberFormat('0.0'); sh.getRange('S9:T' + N).setNumberFormat('@');
+  sh.getRange('R9:R' + N).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Aprovado', 'Pendente', 'Reprovado'], true).setAllowInvalid(false).build());
+  sh.setFrozenRows(8); sh.setColumnWidth(1, 20);
+  [90, 110, 140, 200, 150, 70, 80, 80, 80, 70, 70, 70, 70, 140, 80, 80, 90, 150, 260].forEach(function (w, i) { sh.setColumnWidth(i + 2, w); });
+  sh.setRowHeight(8, 42);
+  return sh;
+}
+/** Abre a tela do concreto: cria a aba do modelo na primeira vez (se o perfil grava) e devolve a tabela. */
+function sisConcretoPreparar() {
+  var ss = sisSS_();
+  if (!ss.getSheetByName(SIS_CONC_ABA)) {
+    if (!sisPermissoes_().grava) return { falta: true };
+    sisComTrava_(function () { if (!ss.getSheetByName(SIS_CONC_ABA)) sisConcretoCriar_(ss); });
+    SpreadsheetApp.flush();
+  }
+  return sisAbaLer('concreto');
 }
