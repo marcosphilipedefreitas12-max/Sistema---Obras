@@ -251,6 +251,7 @@ const fs = require('fs'), path = require('path');
   await p.evaluate(() => { LT_MOV = { linha: 12, ini: '2026-11-16', eq: null }; desenharLinha(); }); await p.waitForTimeout(200);
   if (!/adianta 14 dias/.test(await p.innerText('.lt-mov'))) erros.push('linha do tempo: barra de confirmação sem o adiantamento');
   if (!/começa antes de terminar "Estrutura Pav 09"/.test(await p.innerText('.lt-mov'))) erros.push('linha do tempo: sem aviso de dependência');
+  if (!/muda a defasagem/.test(await p.innerText('.lt-mov'))) erros.push('linha do tempo: não explica a defasagem');
   await p.screenshot({ path: path.join(out, 'linha_tempo_mover.png') });
   await p.click('.lt-mov .btn:not(.sec)'); await p.waitForTimeout(200);
   if (!(await p.isVisible('#ltMovErr'))) erros.push('linha do tempo: salvou sem motivo');
