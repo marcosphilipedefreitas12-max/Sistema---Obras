@@ -455,12 +455,22 @@ function sisModeloDefinir(link) {
   return sisObras();
 }
 
+/** Planilha Modelo: a guardada em SIS_MODELO; se não houver (ou sumiu), procura "Modelo_Gerenciamento_Obra" no Drive e guarda. */
+var SIS_MODELO_NOME = 'Modelo_Gerenciamento_Obra';
+function sisModelo_() {
+  var props = PropertiesService.getScriptProperties(), mid = props.getProperty('SIS_MODELO');
+  if (mid) { try { return SpreadsheetApp.openById(mid); } catch (e) {} }
+  var it = DriveApp.searchFiles('title = "' + SIS_MODELO_NOME + '" and mimeType = "application/vnd.google-apps.spreadsheet" and trashed = false'), melhor = null;
+  while (it.hasNext()) { var f = it.next(); if (!melhor || f.getLastUpdated() > melhor.getLastUpdated()) melhor = f; }
+  if (!melhor) throw new Error(mid ? 'Você não tem acesso à planilha Modelo. Peça para compartilharem com você (ou informe o link de outro Modelo).' : 'Não achei a planilha "' + SIS_MODELO_NOME + '" no seu Drive. Informe o link do Modelo.');
+  props.setProperty('SIS_MODELO', melhor.getId());
+  return SpreadsheetApp.openById(melhor.getId());
+}
+
 /** Cria uma obra nova: copia o Modelo para o Drive de quem clicou, dá o nome e compartilha com os responsáveis. */
 function sisObraNova(nome, emails) {
   nome = String(nome || '').trim(); if (!nome) throw new Error('Escreva o nome da obra.');
-  var mid = PropertiesService.getScriptProperties().getProperty('SIS_MODELO');
-  if (!mid) throw new Error('Defina primeiro a planilha Modelo.');
-  var modelo; try { modelo = SpreadsheetApp.openById(mid); } catch (e) { throw new Error('Você não tem acesso à planilha Modelo. Peça para compartilharem com você.'); }
+  var modelo = sisModelo_();
   var nova = modelo.copy('Gerenciamento_Obra_' + nome.replace(/[^\wÀ-ú -]/g, '').replace(/\s+/g, '_'));
   try { nova.getSheetByName('Resumo').getRange('B2').setValue(nome); } catch (e) {}
   var lista = String(emails || '').split(/[\s,;]+/).filter(function (x) { return /@/.test(x); });
