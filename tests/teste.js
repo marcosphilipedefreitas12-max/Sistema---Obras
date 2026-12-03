@@ -322,10 +322,13 @@ const fs = require('fs'), path = require('path');
   await p.evaluate(() => poPublicarAbrir()); await p.click('text=Confirmar publicação'); await p.waitForTimeout(400);
   const k0 = await p.innerText('#main'); 
   if (!/Linha de base/i.test(k0) || !/Previsão com apontamentos/i.test(k0)) erros.push('plano: base não publicada');
-  // apontamento da 1ª semana (02–08/11): blocos em andamento
+  // apontamento inicial (semana de hoje): blocos em andamento desde 04/11, o resto não iniciado
   await p.evaluate(() => { POT = 'apo'; POSEM = ''; poDesenhar(); }); await p.waitForTimeout(200);
-  if (!/02\/11\/2026 a 08\/11\/2026 \(aberta/.test(await p.innerText('#main'))) erros.push('plano: semana aberta errada');
-  await p.selectOption('.po-t select >> nth=0', 'Em andamento'); await p.fill('.po-t input[aria-label="Início real"] >> nth=0', '2026-11-04');
+  if (!/16\/11\/2026 a 22\/11\/2026 \(aberta/.test(await p.innerText('#main')) || !/Apontamento inicial/.test(await p.innerText('#main'))) erros.push('plano: apontamento inicial deveria abrir na semana de hoje');
+  await p.fill('.po-t input[aria-label="Início real"] >> nth=0', '2026-11-04'); await p.waitForTimeout(100);
+  if ((await p.inputValue('.po-t select >> nth=0')) !== 'Em andamento') erros.push('plano: digitar início não mudou a situação');
+  await p.screenshot({ path: path.join(out, 'plano_apontamento_inicial.png'), fullPage: true });
+  await p.evaluate(() => { Object.values(POAP).forEach(x => { if (x.st === 'Não iniciada') x.mot = 'Chuva'; }); });
   p.once('dialog', d => d.accept()); await p.click('text=Fechar semana e recalcular'); await p.waitForTimeout(400);
   // 2ª semana: blocos não concluídos e Pav 01 previsto só p/ 16/11 → término empurrado
   await p.evaluate(() => { POT = 'apo'; poDesenhar(); });
