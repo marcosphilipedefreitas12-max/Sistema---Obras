@@ -1639,7 +1639,7 @@ function sisConcretoPreparar() {
    O cálculo (dias úteis, feriados, ligações TI/II/TT/IT com latência) é feito na tela; aqui só se guarda. */
 var SIS_PO = {
   rev: ['Plano – Revisões', ['Revisão', 'Nome', 'Situação', 'Publicada em', 'Início da obra', 'Data de corte', 'Término previsto', 'Atividades', 'Por', 'Observação']],
-  atv: ['Plano – Atividades', ['Revisão', 'ID', 'Etapa', 'Atividade', 'Local', 'Equipe', 'Duração (dias úteis)', 'Predecessoras', 'Não começar antes de', 'Início', 'Término']],
+  atv: ['Plano – Atividades', ['Revisão', 'ID', 'Etapa', 'Atividade', 'Local', 'Equipe', 'Duração (dias úteis)', 'Predecessoras', 'Não começar antes de', 'Início', 'Término', 'Prazo (data limite)']],
   apo: ['Plano – Apontamentos', ['Semana (início)', 'Semana (fim)', 'ID', 'Atividade', 'Status', 'Início real', 'Término real', 'Motivo', 'Justificativa', 'Revisão', 'Por', 'Lançado em']],
   sem: ['Plano – Semanas', ['Semana (início)', 'Semana (fim)', 'Fechada em', 'Por', 'Revisão', 'Previstas p/ terminar', 'Concluídas', 'PPC', 'Término previsto da obra']]
 };
@@ -1652,15 +1652,22 @@ function sisPoAba_(k, criar) {
   return sh;
 }
 function sisPoLer_(k) {
-  var sh = sisPoAba_(k, false); if (!sh || sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, SIS_PO[k][1].length).getValues().map(function (r) { return r.map(function (v) { return v instanceof Date ? sisIso_(v) : v; }); });
+  var sh = sisPoAba_(k, false), n = SIS_PO[k][1].length; if (!sh || sh.getLastRow() < 2) return [];
+  var c = Math.min(n, sh.getMaxColumns()); // aba antiga com menos colunas: completa com vazio
+  return sh.getRange(2, 1, sh.getLastRow() - 1, c).getValues().map(function (r) { while (r.length < n) r.push(''); return r.map(function (v) { return v instanceof Date ? sisIso_(v) : v; }); });
+}
+function sisPoColunas_(sh, k) { // colunas novas entram sempre no fim, com o cabeçalho
+  var cab = SIS_PO[k][1], n = cab.length;
+  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  var h = sh.getRange(1, 1, 1, n).getValues()[0];
+  for (var i = 0; i < n; i++) if (!h[i]) sh.getRange(1, i + 1).setValue(cab[i]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff');
 }
 function sisPoEscrever_(k, linhas) { // reescreve a aba inteira (dados), mantendo o cabeçalho
-  var sh = sisPoAba_(k, true), n = SIS_PO[k][1].length;
+  var sh = sisPoAba_(k, true), n = SIS_PO[k][1].length; sisPoColunas_(sh, k);
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, n).clearContent();
   if (linhas.length) sh.getRange(2, 1, linhas.length, n).setValues(linhas);
 }
-function sisPoAppend_(k, linhas) { var sh = sisPoAba_(k, true); if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, SIS_PO[k][1].length).setValues(linhas); }
+function sisPoAppend_(k, linhas) { var sh = sisPoAba_(k, true); sisPoColunas_(sh, k); if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, SIS_PO[k][1].length).setValues(linhas); }
 function sisPoAgora_() { return Utilities.formatDate(new Date(), sisTz_(), 'yyyy-MM-dd HH:mm'); }
 /** Tudo do plano: revisões, atividades de cada revisão, apontamentos e semanas fechadas. */
 function sisPlano() {
@@ -1671,7 +1678,7 @@ function sisPlano() {
   sisPoLer_('atv').forEach(function (r) {
     if (String(r[0]) === '' || String(r[1]) === '') return;
     (atv[String(r[0])] = atv[String(r[0])] || []).push({ id: Number(r[1]), etapa: String(r[2]), n: String(r[3]), local: String(r[4]), equipe: String(r[5]), dur: Number(r[6]) || 0, p: String(r[7]),
-      nao: String(r[8]).slice(0, 10), ini: String(r[9]).slice(0, 10), fim: String(r[10]).slice(0, 10) });
+      nao: String(r[8]).slice(0, 10), ini: String(r[9]).slice(0, 10), fim: String(r[10]).slice(0, 10), prazo: String(r[11] || '').slice(0, 10) });
   });
   var apo = sisPoLer_('apo').filter(function (r) { return r[2] !== ''; }).map(function (r) {
     return { si: String(r[0]).slice(0, 10), sf: String(r[1]).slice(0, 10), id: Number(r[2]), n: String(r[3]), st: String(r[4]), ini: String(r[5]).slice(0, 10), fim: String(r[6]).slice(0, 10), mot: String(r[7]), txt: String(r[8]), rev: String(r[9]), por: String(r[10]), em: String(r[11]) };
@@ -1684,7 +1691,7 @@ function sisPlano() {
 }
 function sisPoLinhasAtv_(rev, lista) {
   return lista.map(function (a) {
-    return [String(rev), Number(a.id), String(a.etapa || ''), String(a.n || '').trim(), String(a.local || ''), String(a.equipe || ''), Number(a.dur) || 0, String(a.p || ''), String(a.nao || ''), String(a.ini || ''), String(a.fim || '')];
+    return [String(rev), Number(a.id), String(a.etapa || ''), String(a.n || '').trim(), String(a.local || ''), String(a.equipe || ''), Number(a.dur) || 0, String(a.p || ''), String(a.nao || ''), String(a.ini || ''), String(a.fim || ''), String(a.prazo || '')];
   });
 }
 function sisPoValidar_(lista) {
