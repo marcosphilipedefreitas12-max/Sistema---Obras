@@ -22,6 +22,20 @@ const fs = require('fs'), path = require('path');
   await p.evaluate(() => trocarTema()); await p.waitForTimeout(200); await p.screenshot({ path: path.join(out, 'inicio_escuro.png'), fullPage: true }); await p.evaluate(() => trocarTema());
   await p.evaluate(() => ir('perfis')); await p.waitForTimeout(400); await p.selectOption('#pp0', 'Encarregado'); await p.click('text=Salvar perfis'); await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(out, 'perfis.png') });
+  // registro de alterações e cópias de segurança (Administrador)
+  await p.evaluate(() => ir('registro')); await p.waitForTimeout(400);
+  if ((await p.locator('.tabela.reg tbody tr').count()) !== 3) erros.push('registro: linhas erradas');
+  await p.selectOption('.corpo .barra select >> nth=2', 'erro'); await p.waitForTimeout(150);
+  if ((await p.locator('.tabela.reg tbody tr').count()) !== 1) erros.push('registro: filtro por resultado não filtrou');
+  await p.screenshot({ path: path.join(out, 'registro.png') });
+  await p.evaluate(() => ir('backup')); await p.waitForTimeout(400);
+  if (!(await p.locator('text=desligado').count())) erros.push('backup: situação inicial errada');
+  await p.click('text=Ligar cópia diária'); await p.waitForTimeout(400);
+  if (!(await p.locator('.st.verde', { hasText: 'ligado' }).count())) erros.push('backup: não ligou');
+  await p.click('text=Fazer uma cópia agora'); await p.waitForTimeout(500);
+  if (!(await p.locator('text=1 falha(s)').count())) erros.push('backup: falha da cópia não aparece');
+  await p.screenshot({ path: path.join(out, 'backup.png') });
+  if (await p.evaluate(() => msgErro({ message: 'NetworkError: Connection failure due to HTTP 0' })).then(m => !/Sem conexão/.test(m))) erros.push('erro de rede sem mensagem clara');
   // todas as telas do menu abrem sem erro
   for (const id of await p.evaluate(() => CFG.modulos.map(m => m.id))) { await p.evaluate(i => ir(i), id); await p.waitForTimeout(250); }
   await p.evaluate(() => ir('diario')); await p.waitForTimeout(400);

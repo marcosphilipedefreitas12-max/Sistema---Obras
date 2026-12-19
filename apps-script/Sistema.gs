@@ -392,11 +392,151 @@ function sisChamar(obraId, fn, args) {
     sisSalvarInteracao: sisSalvarInteracao, sisImportarFornecedores: sisImportarFornecedores, sisAbaLer: sisAbaLer,
     sisAbaSalvar: sisAbaSalvar, sisAbaLimpar: sisAbaLimpar, sisPresenca: sisPresenca, sisPresencaMes: sisPresencaMes, sisPresencaMarcar: sisPresencaMarcar, sisPresencaHE: sisPresencaHE,
     sisPerfis: sisPerfis, sisPerfisSalvar: sisPerfisSalvar, sisFotos: sisFotos, sisFotoEnviar: sisFotoEnviar, sisRelatorio: sisRelatorio, sisDiaristas: sisDiaristas, sisDiaristaLancar: sisDiaristaLancar, sisDiaristaPago: sisDiaristaPago, sisDiaristaCancelar: sisDiaristaCancelar, sisDiaristaPrevisao: sisDiaristaPrevisao, sisDiaristaAte: sisDiaristaAte, sisFichados: sisFichados, sisFichadoLancar: sisFichadoLancar, sisFichadoConfig: sisFichadoConfig, sisPensao: sisPensao, sisAtalhos: sisAtalhos, sisAtividades: sisAtividades, sisUnidades: sisUnidades, sisUnidadesNomes: sisUnidadesNomes, sisUnidadesLote: sisUnidadesLote, sisCotacaoCompra: sisCotacaoCompra, sisCompraLancar: sisCompraLancar, sisComprasLancadas: sisComprasLancadas, sisUnidadeServico: sisUnidadeServico, sisUnidadeEvento: sisUnidadeEvento, sisUnidadePendencia: sisUnidadePendencia, sisDiarioPadronizar: sisDiarioPadronizar, sisDiarioClassificar: sisDiarioClassificar, sisConsultaLer: sisConsultaLer, sisOrcConfirmar: sisOrcConfirmar, sisConsultaGravar: sisConsultaGravar, sisExecutivo: sisExecutivo, sisExecPrazo: sisExecPrazo, sisPlanReprogramar: sisPlanReprogramar, sisConcretoPreparar: sisConcretoPreparar, sisPlano: sisPlano, sisPlanoRascunho: sisPlanoRascunho, sisPlanoPublicar: sisPlanoPublicar, sisPlanoFechar: sisPlanoFechar, sisLinhaTempo: sisLinhaTempo, sisTarefaMover: sisTarefaMover, sisTarefaRegistrar: sisTarefaRegistrar, sisIaPerguntar: sisIaPerguntar, sisIaConfig: sisIaConfig, sisIaSalvarConfig: sisIaSalvarConfig,
+    sisRegistroLer: sisRegistroLer, sisBackupConfig: sisBackupConfig, sisBackupAgora: sisBackupAgora,
     sisObras: sisObras, sisObraCadastrar: sisObraCadastrar, sisObraNova: sisObraNova, sisObraRemover: sisObraRemover, sisModeloDefinir: sisModeloDefinir };
   if (!permitidas[fn]) throw new Error('Função não permitida: ' + fn);
   SIS_OBRA_ID = String(obraId || ''); SIS_SS = null; SIS_PERFIL = null; SIS_TZ = null;
-  if (!/^sisObra|^sisObras$|^sisModelo/.test(fn)) sisPermitir_(fn, args || []);
-  return permitidas[fn].apply(null, args || []);
+  var anota = SIS_OBRA_ID && SIS_REG_ACOES[fn];  // só gravações dentro de uma obra entram no registro
+  try {
+    if (!/^sisObra|^sisObras$|^sisModelo/.test(fn)) sisPermitir_(fn, args || []);
+    var r = permitidas[fn].apply(null, args || []);
+    if (anota) sisRegAnotar_(fn, args || [], 'ok', '');
+    return r;
+  } catch (e) {
+    var msg = sisErroAmigavel_(e);
+    if (anota) sisRegAnotar_(fn, args || [], /perfil \(/.test(msg) ? 'negado' : 'erro', msg);
+    throw new Error(msg);
+  }
+}
+
+/* ---------------------------------------------------------------- mensagens de erro em português simples */
+function sisErroAmigavel_(e) {
+  var m = String(e && e.message ? e.message : e || 'erro desconhecido');
+  if (/lock timeout|another process was holding the lock|tempo limite.*bloqueio/i.test(m)) return 'Outra pessoa está gravando nesta obra agora. Espere alguns segundos e tente de novo.';
+  if (/invoked too many times|too many simultaneous|rate limit|quota|limite (de|foi) excedid/i.test(m)) return 'O Google limitou o uso por alguns instantes (muitas ações seguidas). Espere 1 minuto e tente de novo.';
+  if (/exceeded maximum execution time|tempo máximo de execução/i.test(m)) return 'A operação demorou demais e o Google interrompeu. Tente de novo com menos itens de uma vez.';
+  if (/you do not have permission|access denied|permission_denied|não tem permissão para acessar|you need permission/i.test(m)) return 'Sem acesso à planilha desta obra. Peça ao responsável para compartilhar a planilha com o seu e-mail (como Editor).';
+  if (/service (spreadsheets|documents|drive) (failed|timed out)|server error|internal error|backend error|erro (de|no) servidor|serviço.*(falhou|indisponível)/i.test(m)) return 'O Google teve uma falha passageira. Tente de novo em instantes.';
+  return m.replace(/^(Exception|Error|Erro):\s*/i, '');
+}
+
+/* ---------------------------------------------------------------- registro de alterações (quem gravou o quê) */
+var SIS_ABA_REG = 'Sistema – Registro', SIS_REG_CAB = ['Quando', 'Usuário', 'Ação', 'Tela', 'Resultado', 'Detalhe'], SIS_REG_MAX = 20000;
+var SIS_REG_ACOES = {  // função → nome da ação no registro (consultas e preferências pessoais ficam fora; pensão é privada e nunca entra)
+  sisAbaSalvar: 'Gravou registro', sisAbaLimpar: 'Apagou registro', sisFotoEnviar: 'Enviou foto', sisConsultaGravar: 'Alterou célula',
+  sisSalvarDemanda: 'Gravou demanda', sisSalvarFornecedor: 'Gravou fornecedor', sisSalvarInteracao: 'Gravou interação', sisImportarFornecedores: 'Importou fornecedores',
+  sisPresencaMarcar: 'Marcou presença', sisPresencaHE: 'Lançou hora extra', sisPerfisSalvar: 'Alterou perfis de acesso',
+  sisDiaristaLancar: 'Lançou pagamento de diarista', sisDiaristaPago: 'Marcou diarista como pago', sisDiaristaCancelar: 'Cancelou pagamento de diarista',
+  sisDiaristaPrevisao: 'Mudou previsão de pagamento', sisDiaristaAte: 'Mudou "diarista até"', sisFichadoLancar: 'Lançou folha (CLT)', sisFichadoConfig: 'Alterou regras da folha',
+  sisUnidadesLote: 'Avanço nas unidades', sisUnidadeServico: 'Unidade: serviço pronto', sisUnidadeEvento: 'Unidade: evento', sisUnidadePendencia: 'Unidade: pendência',
+  sisCotacaoCompra: 'Gerou compra da cotação', sisCompraLancar: 'Lançou compra', sisDiarioPadronizar: 'Padronizou diário', sisDiarioClassificar: 'Classificou diário',
+  sisOrcConfirmar: 'Confirmou orçamento', sisExecPrazo: 'Alterou prazo contratual', sisPlanReprogramar: 'Reprogramou planejamento semanal', sisConcretoPreparar: 'Criou aba de concreto',
+  sisPlanoRascunho: 'Salvou rascunho do plano', sisPlanoPublicar: 'Publicou revisão do plano', sisPlanoFechar: 'Fechou semana do plano',
+  sisTarefaMover: 'Replanejou atividade do cronograma', sisTarefaRegistrar: 'Escreveu no histórico do cronograma', sisIaSalvarConfig: 'Alterou o assistente',
+  sisBackupConfig: 'Alterou cópias de segurança', sisBackupAgora: 'Fez cópia de segurança' };
+
+function sisRegResumo_(fn, args) {
+  var curto = function (v, n) {
+    if (v == null) return v;
+    if (typeof v === 'string') return v.length > 80 ? v.slice(0, 60) + '…' : v;
+    if (typeof v !== 'object') return v;
+    if (n > 2) return '…';
+    if (Array.isArray(v)) { var a = v.slice(0, 8).map(function (x) { return curto(x, n + 1); }); if (v.length > 8) a.push('+' + (v.length - 8)); return a; }
+    var o = {}; Object.keys(v).slice(0, 14).forEach(function (k) { o[k] = curto(v[k], n + 1); }); return o;
+  };
+  var a = (args || []).slice();
+  if (/^sis(Aba|Foto|Consulta)/.test(fn)) a = a.slice(1);  // o 1º argumento é a tela, que já vai na coluna Tela
+  var t = ''; try { t = JSON.stringify(curto(a, 0)); } catch (e) { t = ''; }
+  return t.length > 400 ? t.slice(0, 397) + '…' : t;
+}
+
+function sisRegAnotar_(fn, args, resultado, msg) {
+  try {
+    var ss = sisSS_(), sh = ss.getSheetByName(SIS_ABA_REG);
+    if (!sh) {
+      sh = ss.insertSheet(SIS_ABA_REG);
+      sh.getRange(1, 1, 1, SIS_REG_CAB.length).setValues([SIS_REG_CAB]).setFontWeight('bold').setBackground('#1f3864').setFontColor('#ffffff');
+      sh.setFrozenRows(1); sh.setColumnWidth(1, 140); sh.setColumnWidth(3, 220); sh.setColumnWidth(6, 420);
+      try { sh.protect().setDescription('Registro automático do Sistema de Obras').setWarningOnly(true); } catch (e) {}
+    }
+    var tela = '';
+    if (/^sis(Aba|Foto|Consulta)/.test(fn) && args && args[0]) { var m = SIS_MODULOS.filter(function (x) { return x.id === args[0]; })[0]; tela = m ? (m.titulo || m.aba || m.id) : String(args[0]); }
+    var email = ''; try { email = Session.getActiveUser().getEmail(); } catch (e) {}
+    var quando = Utilities.formatDate(new Date(), sisTz_(), 'yyyy-MM-dd HH:mm:ss');
+    var det = sisRegResumo_(fn, args) + (msg ? ' | ' + msg : '');
+    sh.appendRow([quando, email || sisUsuario_(), SIS_REG_ACOES[fn] || fn, tela, resultado, det]);
+    var n = sh.getLastRow();
+    if (n > SIS_REG_MAX + 1) sh.deleteRows(2, n - 1 - SIS_REG_MAX + 2000);  // guarda os mais recentes
+  } catch (e) {}  // o registro nunca pode impedir a gravação
+}
+
+/** Últimas alterações (só Administrador). */
+function sisRegistroLer(limite) {
+  var sh = sisSS_().getSheetByName(SIS_ABA_REG), n = Math.min(Number(limite) || 500, 2000);
+  if (!sh || sh.getLastRow() < 2) return { linhas: [], total: 0 };
+  var tot = sh.getLastRow() - 1, ini = Math.max(2, sh.getLastRow() - n + 1);
+  var v = sh.getRange(ini, 1, sh.getLastRow() - ini + 1, SIS_REG_CAB.length).getDisplayValues().reverse();
+  return { total: tot, linhas: v.map(function (r) { return { quando: r[0], usuario: r[1], acao: r[2], tela: r[3], res: r[4], det: r[5] }; }) };
+}
+
+/* ---------------------------------------------------------------- cópias de segurança (diárias, no Drive de quem ligou) */
+var SIS_BKP_PASTA = 'Sistema de Obras — cópias de segurança';
+function sisBkpCfg_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SIS_BACKUP') || '{}'); } catch (e) { return {}; } }
+function sisBkpGravar_(c) { PropertiesService.getScriptProperties().setProperty('SIS_BACKUP', JSON.stringify(c)); }
+function sisBkpEmail_() { try { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (e) { return ''; } }
+function sisBkpPasta_(criar) {
+  var c = sisBkpCfg_();
+  if (c.pasta) { try { var f = DriveApp.getFolderById(c.pasta); if (!f.isTrashed()) return f; } catch (e) {} }
+  if (!criar) return null;
+  var it = DriveApp.getFoldersByName(SIS_BKP_PASTA), p = it.hasNext() ? it.next() : DriveApp.createFolder(SIS_BKP_PASTA);
+  c.pasta = p.getId(); sisBkpGravar_(c); return p;
+}
+function sisBkpGatilhos_() { return ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'sisBackupDiario'; }); }
+
+/** Situação / ligar / desligar as cópias diárias (só Administrador). */
+function sisBackupConfig(acao, manter) {
+  var c = sisBkpCfg_(), eu = sisBkpEmail_();
+  if (acao === 'ligar') {
+    sisBkpGatilhos_().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+    ScriptApp.newTrigger('sisBackupDiario').timeBased().everyDays(1).atHour(2).create();
+    c = sisBkpCfg_(); c.ativo = true; c.por = eu; c.manter = Math.max(7, Math.min(90, Number(manter) || c.manter || 30)); sisBkpGravar_(c); sisBkpPasta_(true);
+  } else if (acao === 'desligar') {
+    if (c.por && c.por !== eu) throw new Error('As cópias foram ligadas por ' + c.por + '. Só essa pessoa consegue desligar (o horário fica na conta dela).');
+    sisBkpGatilhos_().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+    c.ativo = false; sisBkpGravar_(c);
+  } else if (acao === 'manter') { c.manter = Math.max(7, Math.min(90, Number(manter) || 30)); sisBkpGravar_(c); }
+  c = sisBkpCfg_();
+  var pasta = sisBkpPasta_(false), meu = false; try { meu = sisBkpGatilhos_().length > 0; } catch (e) {}
+  return { ativo: !!c.ativo, por: c.por || '', manter: c.manter || 30, ultimo: c.ultimo || null, pasta: pasta ? pasta.getUrl() : '', meuGatilho: meu, eu: eu };
+}
+
+/** Faz a cópia de todas as obras cadastradas que esta pessoa consegue abrir. */
+function sisBackupAgora() { return sisBackupFazer_(); }
+
+/** Chamada pelo horário diário (2h). Só roda para quem ligou. */
+function sisBackupDiario() {
+  var c = sisBkpCfg_();
+  if (!c.ativo || (c.por && c.por !== sisBkpEmail_())) return;
+  sisBackupFazer_();
+}
+
+function sisBackupFazer_() {
+  var c = sisBkpCfg_(), pasta = sisBkpPasta_(true), manter = c.manter || 30, tz = Session.getScriptTimeZone(), dia = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var reg = sisRegistro_(), ok = 0, falhas = [], limite = new Date(Date.now() - manter * 864e5);
+  if (!reg.length) { try { var at = SpreadsheetApp.getActiveSpreadsheet(); reg = [{ id: at.getId(), nome: at.getName() }]; } catch (e) {} }
+  reg.forEach(function (o) {
+    try {
+      var arq = DriveApp.getFileById(o.id), nome = o.nome || arq.getName();
+      var it = pasta.getFoldersByName(nome), sub = it.hasNext() ? it.next() : pasta.createFolder(nome);
+      var ja = sub.getFilesByName(nome + ' — cópia ' + dia);
+      if (!ja.hasNext()) arq.makeCopy(nome + ' — cópia ' + dia, sub);
+      var fs = sub.getFiles();
+      while (fs.hasNext()) { var f = fs.next(); if (/ — cópia \d{4}-\d{2}-\d{2}$/.test(f.getName()) && f.getDateCreated() < limite) f.setTrashed(true); }
+      ok++;
+    } catch (e) { falhas.push((o.nome || o.id) + ': ' + sisErroAmigavel_(e)); }
+  });
+  c = sisBkpCfg_(); c.ultimo = { quando: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm'), ok: ok, falhas: falhas, por: sisBkpEmail_() }; sisBkpGravar_(c);
+  return c.ultimo;
 }
 
 function sisRegistro_() {
@@ -570,6 +710,7 @@ function sisPermitir_(fn, args) {
   if (/^sisPresenca/.test(fn) && pm.modulos.indexOf('presenca') < 0) nega();
   if (fn === 'sisPerfisSalvar' && !pm.admin) nega();
   if ((fn === 'sisIaConfig' || fn === 'sisIaSalvarConfig') && !pm.admin) nega();
+  if (/^sis(RegistroLer|Backup)/.test(fn) && !pm.admin) nega();
 }
 
 function sisPerfis() {
