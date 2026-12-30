@@ -73,8 +73,9 @@ window.SIS_MOCK = (function () {
   return function (fn, args) {
     args = args ? JSON.parse(JSON.stringify(args)) : [];
     var a = args[0];
-    var obras = function () { return { usuario: 'usuario', total: OB.length, temModelo: true, obras: OB.map(function (o) { return { id: o.id, nome: o.nome, resp: o.resp, url: 'https://docs.google.com/spreadsheets/d/' + o.id + '/edit' }; }) }; };
+    var obras = function () { return { acesso: { restrito: !!st.so, lista: st.so ? ['usuario@exemplo.com'] : [], souDono: true }, usuario: 'usuario', total: OB.length, temModelo: true, obras: OB.map(function (o) { return { id: o.id, nome: o.nome, resp: o.resp, url: 'https://docs.google.com/spreadsheets/d/' + o.id + '/edit' }; }) }; };
     if (fn === 'sisObras') return obras();
+    if (fn === 'sisAcessoSistema') { if (a === 'so_eu') st.so = true; if (a === 'liberar') st.so = false; return obras().acesso; }
     if (fn === 'sisObraNova') { OB.push({ id: 'X' + (n++), nome: args[0], resp: args[1] }); return obras(); }
     if (fn === 'sisObraCadastrar') { OB.push({ id: 'Y' + (n++), nome: 'OBRA CADASTRADA', resp: args[1] }); return obras(); }
     if (fn === 'sisObraRemover') { OB = OB.filter(function (o) { return o.id !== a; }); return obras(); }
@@ -270,6 +271,15 @@ window.SIS_MOCK = (function () {
     if (fn === 'sisFotoEnviar') return { pasta: 'https://drive.google.com/drive/folders/EXEMPLO', foto: { id: 'X' + (n++), nome: args[3], url: '#' } };
     if (fn === 'sisPerfis') return { lista: PERFIS, dono: 'usuario@exemplo.com', compartilhados: ['mestre@exemplo.com'], perfis: ['Administrador', 'Engenheiro', 'Encarregado', 'Consulta'], desc: { Administrador: 'Tudo.', Engenheiro: 'Tudo menos perfis.', Encarregado: 'Dia a dia, sem custos.', Consulta: 'Só vê.' } };
     if (fn === 'sisPerfisSalvar') { PERFIS = a; return SIS_MOCK('sisPerfis', []); }
+    if (fn === 'sisRegistroLer') return { total: 3, linhas: [
+      { quando: '2026-12-19 09:14:02', usuario: 'mestre@exemplo.com', acao: 'Marcou presença', tela: '', res: 'ok', det: '["2026-12-19",7,"P"]' },
+      { quando: '2026-12-19 08:40:10', usuario: 'ana@exemplo.com', acao: 'Gravou registro', tela: 'Diário de Obra', res: 'erro', det: '[{"A":"2026-12-19"}] | Outra pessoa está gravando nesta obra agora.' },
+      { quando: '2026-12-18 17:02:55', usuario: 'ana@exemplo.com', acao: 'Alterou perfis de acesso', tela: '', res: 'negado', det: '[] | Seu perfil (Encarregado) não permite esta ação.' }] };
+    if (fn === 'sisBackupConfig') { var B = st.bk || (st.bk = { ativo: false, por: '', manter: 30, ultimo: null, pasta: '', meuGatilho: false, eu: 'usuario@exemplo.com' });
+      if (a === 'ligar') { B.ativo = true; B.por = B.eu; B.meuGatilho = true; B.manter = args[1] || 30; B.pasta = 'https://drive.google.com/drive/folders/EXEMPLO'; }
+      if (a === 'desligar') { B.ativo = false; B.meuGatilho = false; } if (a === 'manter') B.manter = args[1];
+      return JSON.parse(JSON.stringify(B)); }
+    if (fn === 'sisBackupAgora') { var B2 = st.bk || (st.bk = { manter: 30, eu: 'usuario@exemplo.com' }); B2.ultimo = { quando: st.hoje + ' 10:00', ok: 2, falhas: ['Obra Antiga: Sem acesso à planilha desta obra.'], por: 'usuario@exemplo.com' }; return B2.ultimo; }
     if (/^sisPlano/.test(fn)) { // planejamento da obra: guarda em memória como o servidor guarda nas abas
       var PS = st.po || (st.po = { revs: [], atv: {}, apo: [], sem: [] }), agora = st.hoje + ' 10:00';
       var plano = function () { return JSON.parse(JSON.stringify({ hoje: st.hoje, feriados: ['2026-11-20', '2026-12-25', '2027-01-01'], revs: PS.revs, atv: PS.atv, apo: PS.apo, sem: PS.sem, edita: true })); };
