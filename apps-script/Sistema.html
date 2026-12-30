@@ -180,6 +180,9 @@
   .vazio { background: var(--papel); border: 1px dashed #b9c0c5; padding: 28px; text-align: center; color: var(--aco); }
   .vazio b { display: block; color: var(--tinta); font-size: 15px; margin-bottom: 6px; }
   .st { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 3px; background: var(--st); color: var(--st-t); white-space: nowrap; }
+  .barra.filtros { flex-wrap: wrap; gap: 8px; } .barra.filtros select, .barra.filtros input { width: auto; flex: 0 1 190px; min-width: 0; }
+  .barra.filtros label.inl { display: flex; align-items: center; gap: 6px; margin: 0; } .barra.filtros label.inl select { flex: none; }
+  .tabela.reg td.det { max-width: 420px; word-break: break-word; font-size: 12px; }
   .st.verm { background: var(--verm-f); color: var(--verm); } .st.verde { background: var(--verde-f); color: var(--verde); }
   .st.ambar { background: var(--ambar-f); color: var(--ambar); } .st.azul { background: var(--azul-f); color: var(--azul); }
 
@@ -736,7 +739,14 @@ function api(fn) {
 function ocupado(on) { el('carregando').style.display = on ? 'block' : 'none'; }
 function chamar() {
   ocupado(true);
-  return api.apply(null, arguments).then(function (r) { ocupado(false); return r; }, function (e) { ocupado(false); aviso('Não foi possível concluir: ' + (e && e.message ? e.message : e), 7000); throw e; });
+  return api.apply(null, arguments).then(function (r) { ocupado(false); return r; }, function (e) { ocupado(false); var m = msgErro(e); aviso('Não foi possível concluir: ' + m, 8000); throw new Error(m); });
+}
+/* Erros que acontecem antes de chegar ao servidor (internet, sessão) em português simples. */
+function msgErro(e) {
+  var m = String(e && e.message ? e.message : e || '');
+  if (/NetworkError|HTTP 0|Failed to fetch|network|ERR_INTERNET|conex/i.test(m)) return 'Sem conexão com a internet (ou ela caiu no meio). Confira o sinal e tente de novo. O que não foi confirmado não foi gravado.';
+  if (/ScriptError.*(authoriz|autoriz)|Authorization is required|login/i.test(m)) return 'A sessão do Google expirou. Recarregue a página e entre de novo.';
+  return m || 'erro desconhecido';
 }
 
 /* ---------------------------------------------------------------- utilidades */
@@ -784,6 +794,7 @@ var ICO = {
   ia: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
   estrela: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
   seta: '<path d="M9 6l6 6-6 6"/>', esconder: '<path d="M15 6l-6 6 6 6M20 4v16"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  relogio: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', copia: '<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   lupa: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', escudo: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'
 };
 function ico(n, cls) { return '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICO[n] || '') + '</svg>'; }
@@ -849,7 +860,7 @@ function montarMenu() {
       if (ab) h += '<div class="sub">' + ms.map(function (m) { return item(m.id, m.titulo, '', ct(m.id), m.serve); }).join('') + '</div>';
     });
     h += '</div>';
-    if (PM.admin) h += '<div class="grupo">' + item('perfis', 'Perfis de acesso', 'escudo') + '</div>';
+    if (PM.admin) h += '<div class="grupo"><div class="gt">Administração</div>' + item('perfis', 'Perfis de acesso', 'escudo') + item('registro', 'Registro de alterações', 'relogio', 0, 'Quem gravou o quê e quando') + item('backup', 'Cópias de segurança', 'copia', 0, 'Cópia diária das planilhas no Drive') + '</div>';
   }
   h += '<div class="rodape">Conectado como ' + esc(D.usuario) + (PM.perfil ? '<br><span class="perfil-tag" title="' + esc(PM.descricao || '') + '">Perfil: ' + esc(PM.perfil) + '</span>' : '') +
     '<br>' + (PM.admin ? '<a href="' + esc(CFG.url) + '" target="_blank">Abrir a planilha</a> · ' : '') + '<a onclick="vObras()" style="cursor:pointer">Trocar de obra</a>' +
@@ -910,6 +921,8 @@ function ir(id) {
   ATUAL = id; el('app').classList.remove('menu-aberto'); fecharGaveta(); if (el('buscaMenu')) el('buscaMenu').value = ''; if (menuOcultoSalvo()) el('app').classList.add('menu-oculto'); montarMenu(); window.scrollTo(0, 0);
   if (id === 'inicio') return vInicio();
   if (id === 'perfis') return vPerfis();
+  if (id === 'registro') return vRegistro();
+  if (id === 'backup') return vBackup();
   if (id === 'relatorios') return vRelatorios();
   if (id === 'executivo') return vExecutivo();
   var m = mod(id);
@@ -1455,6 +1468,60 @@ function confirmarIA(i, k) {
 }
 
 /* ---------------------------------------------------------------- perfis de acesso */
+/* ---------------------------------------------------------------- registro de alterações (Administrador) */
+var REG = null, REGF = { usu: '', acao: '', res: '', busca: '' };
+function vRegistro() {
+  el('main').innerHTML = carimbo('Registro de alterações', 'Tudo o que foi gravado pelo sistema nesta obra: quem, quando, em qual tela e o resultado.', ['Aba da planilha', 'Sistema – Registro']) +
+    '<div class="corpo"><div id="area"><div class="vazio"><b>Carregando…</b></div></div>' +
+    '<details class="guia"><summary><h2>Como funciona</h2></summary><ol><li>Cada gravação feita pelo sistema (registro, presença, pagamento, plano, perfis…) gera uma linha, inclusive as que deram erro ou foram negadas pelo perfil.</li>' +
+    '<li>Alterações feitas direto na planilha não aparecem aqui (para essas, use Arquivo → Histórico de versões da planilha).</li>' +
+    '<li>A consulta de pensão é privada e nunca entra no registro.</li><li>São guardadas as últimas 20.000 linhas; a tela mostra as 500 mais recentes.</li></ol></details></div>';
+  chamar('sisRegistroLer', 500).then(function (r) { REG = r; desenharRegistro(); });
+}
+function desenharRegistro() {
+  var r = REG, uni = function (k) { var o = []; r.linhas.forEach(function (x) { if (x[k] && o.indexOf(x[k]) < 0) o.push(x[k]); }); return o.sort(); };
+  if (!r.linhas.length) { el('area').innerHTML = '<div class="vazio"><b>Nada registrado ainda</b>As próximas gravações feitas pelo sistema vão aparecer aqui.</div>'; return; }
+  var b = chave(REGF.busca), l = r.linhas.filter(function (x) {
+    return (!REGF.usu || x.usuario === REGF.usu) && (!REGF.acao || x.acao === REGF.acao) && (!REGF.res || x.res === REGF.res) && (!b || chave(x.det + ' ' + x.tela + ' ' + x.acao).indexOf(b) >= 0);
+  });
+  var tag = function (v) { return v === 'ok' ? '<span class="st verde">ok</span>' : v === 'negado' ? '<span class="st ambar">negado</span>' : '<span class="st verm">erro</span>'; };
+  var erros = r.linhas.filter(function (x) { return x.res === 'erro'; }).length;
+  el('area').innerHTML = '<div class="barra filtros"><select onchange="REGF.usu=this.value;desenharRegistro()">' + opts(uni('usuario'), REGF.usu, 'Todas as pessoas') + '</select>' +
+    '<select onchange="REGF.acao=this.value;desenharRegistro()">' + opts(uni('acao'), REGF.acao, 'Todas as ações') + '</select>' +
+    '<select onchange="REGF.res=this.value;desenharRegistro()">' + opts(['ok', 'erro', 'negado'], REGF.res, 'Qualquer resultado') + '</select>' +
+    '<input id="regBusca" placeholder="Buscar no detalhe" value="' + esc(REGF.busca) + '" oninput="REGF.busca=this.value;desenharRegistro();manterFoco(\'#regBusca\')">' +
+    '<span class="esp"></span><span class="info">' + l.length + ' de ' + r.linhas.length + (r.total > r.linhas.length ? ' (total guardado: ' + r.total + ')' : '') + (erros ? ' · ' + erros + ' com erro' : '') + '</span></div>' +
+    '<div class="tabela reg"><table><thead><tr><th>Quando</th><th>Pessoa</th><th>Ação</th><th>Tela</th><th>Resultado</th><th>Detalhe</th></tr></thead><tbody>' +
+    l.map(function (x) { return '<tr><td style="white-space:nowrap">' + esc(br(x.quando.slice(0, 10)) + x.quando.slice(10, 16)) + '</td><td>' + esc(x.usuario) + '</td><td>' + esc(x.acao) + '</td><td>' + esc(x.tela) + '</td><td>' + tag(x.res) + '</td><td class="info det">' + esc(x.det) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+}
+/* ---------------------------------------------------------------- cópias de segurança (Administrador) */
+function vBackup() {
+  el('main').innerHTML = carimbo('Cópias de segurança', 'Uma cópia de cada planilha de obra por dia, guardada no seu Google Drive.', ['Pasta no Drive', 'cópias de segurança']) +
+    '<div class="corpo"><div id="area"><div class="vazio"><b>Carregando…</b></div></div>' +
+    '<details class="guia" open><summary><h2>Como funciona</h2></summary><ol><li>Ligado, o sistema copia todas as obras cadastradas que você consegue abrir, todo dia por volta das 2h da manhã.</li>' +
+    '<li>As cópias ficam na pasta "Sistema de Obras — cópias de segurança" do seu Drive, uma subpasta por obra, com a data no nome. As mais antigas que o prazo escolhido vão para a lixeira.</li>' +
+    '<li>Para recuperar algo: abra a cópia do dia certo e copie de lá as linhas ou a aba que precisar para a planilha da obra.</li>' +
+    '<li>O horário fica na conta de quem ligou. Se essa pessoa perder o acesso a uma obra, a cópia dela falha e aparece aqui.</li></ol></details></div>';
+  chamar('sisBackupConfig', 'status').then(desenharBackup);
+}
+function desenharBackup(r) {
+  var u = r.ultimo, h = '<div class="bloco" style="margin-bottom:14px"><p style="margin:0 0 6px"><b>Situação:</b> ' +
+    (r.ativo ? '<span class="st verde">ligado</span> — todo dia às 2h, guardando ' + r.manter + ' dias' + (r.por ? ' · ligado por ' + esc(r.por) : '') : '<span class="st verm">desligado</span> — nenhuma cópia automática está sendo feita') + '</p>' +
+    (r.ativo && r.por === r.eu && !r.meuGatilho ? '<p class="info" style="margin:0 0 6px">O horário diário não foi encontrado na sua conta. Clique em "Ligar" de novo para refazer.</p>' : '') +
+    '<p style="margin:0"><b>Última cópia:</b> ' + (u ? esc(br(u.quando.slice(0, 10)) + u.quando.slice(10)) + ' — ' + u.ok + ' obra(s) copiada(s)' + (u.falhas && u.falhas.length ? ' · <span class="st verm">' + u.falhas.length + ' falha(s)</span>' : '') : 'nenhuma ainda') + '</p>' +
+    (u && u.falhas && u.falhas.length ? '<ul class="info">' + u.falhas.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
+    (r.pasta ? '<p style="margin:6px 0 0"><a href="' + esc(r.pasta) + '" target="_blank">Abrir a pasta das cópias no Drive</a></p>' : '') + '</div>' +
+    '<div class="barra filtros"><label class="info inl">Guardar por <select id="bkDias">' + opts(['7', '15', '30', '60', '90'], String(r.manter)) + '</select> dias</label><span class="esp"></span>' +
+    '<button class="btn sec" onclick="backupAgora()">Fazer uma cópia agora</button>' +
+    (r.ativo ? '<button class="btn sec" onclick="backupAcao(\'manter\')">Salvar prazo</button><button class="btn sec" onclick="backupAcao(\'desligar\')">Desligar</button>' : '<button class="btn" onclick="backupAcao(\'ligar\')">Ligar cópia diária</button>') + '</div>';
+  el('area').innerHTML = h;
+}
+function backupAcao(a) { chamar('sisBackupConfig', a, Number(el('bkDias').value)).then(function (r) { aviso(a === 'ligar' ? 'Cópia diária ligada.' : a === 'desligar' ? 'Cópia diária desligada.' : 'Prazo salvo.'); desenharBackup(r); }).catch(function () {}); }
+function backupAgora() {
+  aviso('Copiando as planilhas… pode levar alguns segundos por obra.', 15000);
+  chamar('sisBackupAgora').then(function (u) { aviso(u.ok + ' obra(s) copiada(s)' + (u.falhas.length ? ', ' + u.falhas.length + ' com falha' : '') + '.', 5000); return chamar('sisBackupConfig', 'status').then(desenharBackup); }).catch(function () {});
+}
 function vPerfis() {
   el('main').innerHTML = carimbo('Perfis de acesso', 'Defina o que cada pessoa pode ver e lançar nesta obra.', ['Aba da planilha', 'Sistema Perfis']) + '<div class="corpo"><div id="area"><div class="vazio"><b>Carregando…</b></div></div>' +
     '<details class="guia" open><summary><h2>Como funciona</h2></summary><ol><li>Primeiro compartilhe a planilha da obra com a pessoa (Compartilhar → Editor; Leitor para quem só consulta).</li>' +
