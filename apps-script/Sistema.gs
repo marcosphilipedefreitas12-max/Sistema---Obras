@@ -42,6 +42,12 @@ var SIS_STATUS = ['A fazer', 'Em andamento', 'Aguardando terceiros', 'Concluída
 /* ------------------------------------------------------------------ web app */
 
 function doGet() {
+  if (!sisLiberado_()) {
+    return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><div style="font-family:Arial,sans-serif;max-width:520px;margin:12vh auto;padding:24px;border:1px solid #22272b;background:#fff">' +
+      '<h1 style="font-size:22px;margin:0 0 8px">Sistema de Obras — acesso restrito</h1><p style="color:#444;line-height:1.5">No momento o sistema está liberado só para o responsável. ' +
+      'Se você precisa entrar, fale com ele.</p><p style="color:#888;font-size:13px">Conta usada: ' + (sisEmailAtual_() || 'não identificada') + '</p></div>')
+      .setTitle('Sistema de Obras').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
   return HtmlService.createHtmlOutputFromFile('Sistema')
     .setTitle('Sistema de Obras')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -386,16 +392,36 @@ function sisSS_() {
   return SIS_SS;
 }
 
+/* ---------------------------------------------------------------- acesso ao sistema (todos com planilha compartilhada / só e-mails da lista) */
+function sisEmailAtual_() { try { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (e) { return ''; } }
+function sisListaAcesso_() { return String(PropertiesService.getScriptProperties().getProperty('SIS_SO_EMAILS') || '').toLowerCase().split(/[\s,;]+/).filter(String); }
+function sisLiberado_() { var l = sisListaAcesso_(); return !l.length || l.indexOf(sisEmailAtual_()) >= 0; }
+function sisDonoSistema_() {  // dono da planilha onde o script está (a obra principal)
+  try { var o = SpreadsheetApp.getActiveSpreadsheet().getOwner(); return o ? String(o.getEmail() || '').toLowerCase() : ''; } catch (e) { return ''; }
+}
+/** status | so_eu | liberar — só o dono da planilha principal muda. */
+function sisAcessoSistema(acao) {
+  var eu = sisEmailAtual_(), dono = sisDonoSistema_(), souDono = !!eu && eu === dono;
+  if (acao === 'so_eu' || acao === 'liberar') {
+    if (!souDono) throw new Error('Só o dono da planilha principal do sistema (' + (dono || 'não identificado') + ') pode mudar quem abre o sistema.');
+    if (acao === 'so_eu') PropertiesService.getScriptProperties().setProperty('SIS_SO_EMAILS', eu);
+    else PropertiesService.getScriptProperties().deleteProperty('SIS_SO_EMAILS');
+  }
+  var l = sisListaAcesso_();
+  return { restrito: l.length > 0, lista: l, souDono: souDono };
+}
+
 /** A tela chama tudo por aqui, dizendo de qual obra é a chamada. */
 function sisChamar(obraId, fn, args) {
   var permitidas = { sisCarregar: sisCarregar, sisSalvarDemanda: sisSalvarDemanda, sisSalvarFornecedor: sisSalvarFornecedor,
     sisSalvarInteracao: sisSalvarInteracao, sisImportarFornecedores: sisImportarFornecedores, sisAbaLer: sisAbaLer,
     sisAbaSalvar: sisAbaSalvar, sisAbaLimpar: sisAbaLimpar, sisPresenca: sisPresenca, sisPresencaMes: sisPresencaMes, sisPresencaMarcar: sisPresencaMarcar, sisPresencaHE: sisPresencaHE,
     sisPerfis: sisPerfis, sisPerfisSalvar: sisPerfisSalvar, sisFotos: sisFotos, sisFotoEnviar: sisFotoEnviar, sisRelatorio: sisRelatorio, sisDiaristas: sisDiaristas, sisDiaristaLancar: sisDiaristaLancar, sisDiaristaPago: sisDiaristaPago, sisDiaristaCancelar: sisDiaristaCancelar, sisDiaristaPrevisao: sisDiaristaPrevisao, sisDiaristaAte: sisDiaristaAte, sisFichados: sisFichados, sisFichadoLancar: sisFichadoLancar, sisFichadoConfig: sisFichadoConfig, sisPensao: sisPensao, sisAtalhos: sisAtalhos, sisAtividades: sisAtividades, sisUnidades: sisUnidades, sisUnidadesNomes: sisUnidadesNomes, sisUnidadesLote: sisUnidadesLote, sisCotacaoCompra: sisCotacaoCompra, sisCompraLancar: sisCompraLancar, sisComprasLancadas: sisComprasLancadas, sisUnidadeServico: sisUnidadeServico, sisUnidadeEvento: sisUnidadeEvento, sisUnidadePendencia: sisUnidadePendencia, sisDiarioPadronizar: sisDiarioPadronizar, sisDiarioClassificar: sisDiarioClassificar, sisConsultaLer: sisConsultaLer, sisOrcConfirmar: sisOrcConfirmar, sisConsultaGravar: sisConsultaGravar, sisExecutivo: sisExecutivo, sisExecPrazo: sisExecPrazo, sisPlanReprogramar: sisPlanReprogramar, sisConcretoPreparar: sisConcretoPreparar, sisPlano: sisPlano, sisPlanoRascunho: sisPlanoRascunho, sisPlanoPublicar: sisPlanoPublicar, sisPlanoFechar: sisPlanoFechar, sisLinhaTempo: sisLinhaTempo, sisTarefaMover: sisTarefaMover, sisTarefaRegistrar: sisTarefaRegistrar, sisIaPerguntar: sisIaPerguntar, sisIaConfig: sisIaConfig, sisIaSalvarConfig: sisIaSalvarConfig,
-    sisObras: sisObras, sisObraCadastrar: sisObraCadastrar, sisObraNova: sisObraNova, sisObraRemover: sisObraRemover, sisModeloDefinir: sisModeloDefinir };
+    sisAcessoSistema: sisAcessoSistema, sisObras: sisObras, sisObraCadastrar: sisObraCadastrar, sisObraNova: sisObraNova, sisObraRemover: sisObraRemover, sisModeloDefinir: sisModeloDefinir };
   if (!permitidas[fn]) throw new Error('Função não permitida: ' + fn);
+  if (!sisLiberado_()) throw new Error('O sistema está liberado só para o responsável no momento.');
   SIS_OBRA_ID = String(obraId || ''); SIS_SS = null; SIS_PERFIL = null; SIS_TZ = null;
-  if (!/^sisObra|^sisObras$|^sisModelo/.test(fn)) sisPermitir_(fn, args || []);
+  if (!/^sisObra|^sisObras$|^sisModelo|^sisAcessoSistema$/.test(fn)) sisPermitir_(fn, args || []);
   return permitidas[fn].apply(null, args || []);
 }
 
@@ -431,7 +457,8 @@ function sisObras() {
     if (ok === '1') lista.push({ id: o.id, nome: o.nome, resp: o.resp || '', url: 'https://docs.google.com/spreadsheets/d/' + o.id + '/edit' });
   });
   if (mudou) sisRegistroGravar_(reg);
-  return { obras: lista, total: reg.length, usuario: sisUsuario_(), temModelo: !!PropertiesService.getScriptProperties().getProperty('SIS_MODELO') };
+  var ac = sisAcessoSistema('status');
+  return { acesso: ac, obras: lista, total: reg.length, usuario: sisUsuario_(), temModelo: !!PropertiesService.getScriptProperties().getProperty('SIS_MODELO') };
 }
 
 /** Cadastra uma planilha de obra que já existe. */
