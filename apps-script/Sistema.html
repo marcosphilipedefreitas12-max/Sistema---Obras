@@ -3164,6 +3164,7 @@ function vObras(forcar) {
       '<li>"Nova obra" copia o Modelo para o seu Drive, já com o nome, e compartilha com os e-mails que você informar.</li>' +
       '<li>"Tirar da lista" não apaga a planilha.</li></ol>' +
       '<div class="leg">"Nova obra" usa sempre a planilha Modelo_Gerenciamento_Obra (achada no Drive na primeira vez e guardada).</div>' + '</details></div>';
+    if (r.acesso && (r.acesso.souDono || r.acesso.restrito)) h = h.replace('<div class="corpo"><div>', '<div class="corpo"><div>' + blocoAcesso(r.acesso));
     el('main').innerHTML = h; window.scrollTo(0, 0);
   };
   el('main').innerHTML = '<div class="vazio"><b>Procurando suas obras…</b></div>'; el('lado').innerHTML = '';
@@ -3171,6 +3172,15 @@ function vObras(forcar) {
     if (r.obras.length === 1 && !forcar && !OBRAS) { OBRAS = r; return abrirObra(r.obras[0].id); }
     desenhar(r);
   }, function (e) { el('main').innerHTML = '<div class="vazio"><b>Não consegui listar as obras</b>' + esc(e && e.message ? e.message : e) + '</div>'; });
+}
+function blocoAcesso(a) {
+  return '<div class="bloco acesso" style="margin-bottom:14px"><p style="margin:0 0 6px"><b>Quem pode abrir o sistema:</b> ' +
+    (a.restrito ? '<span class="st ambar">só ' + esc(a.lista.join(', ')) + '</span> — as outras pessoas veem "acesso restrito", mesmo com a planilha compartilhada.' : '<span class="st verde">todos</span> que têm a planilha da obra compartilhada.') + '</p>' +
+    (a.souDono ? '<button class="btn ' + (a.restrito ? 'sec' : '') + '" onclick="mudarAcesso(\'' + (a.restrito ? 'liberar' : 'so_eu') + '\')">' + (a.restrito ? 'Liberar de novo para a equipe' : 'Deixar o sistema só para mim') + '</button>' : '') + '</div>';
+}
+function mudarAcesso(acao) {
+  if (acao === 'so_eu' && !confirm('Deixar o sistema só para você? A equipe passa a ver "acesso restrito" até você liberar de novo. As planilhas não mudam.')) return;
+  chamar('sisAcessoSistema', acao).then(function () { aviso(acao === 'so_eu' ? 'Pronto: só você abre o sistema.' : 'Sistema liberado para a equipe.'); vObras(true); }).catch(function () {});
 }
 function formCadastrarObra() {
   abrirGaveta('<header><h2>Cadastrar obra existente</h2><div class="info">Para uma planilha de obra que já existe</div></header><div class="conteudo">' +

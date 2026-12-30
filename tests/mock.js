@@ -73,8 +73,9 @@ window.SIS_MOCK = (function () {
   return function (fn, args) {
     args = args ? JSON.parse(JSON.stringify(args)) : [];
     var a = args[0];
-    var obras = function () { return { usuario: 'usuario', total: OB.length, temModelo: true, obras: OB.map(function (o) { return { id: o.id, nome: o.nome, resp: o.resp, url: 'https://docs.google.com/spreadsheets/d/' + o.id + '/edit' }; }) }; };
+    var obras = function () { return { acesso: { restrito: !!st.so, lista: st.so ? ['usuario@exemplo.com'] : [], souDono: true }, usuario: 'usuario', total: OB.length, temModelo: true, obras: OB.map(function (o) { return { id: o.id, nome: o.nome, resp: o.resp, url: 'https://docs.google.com/spreadsheets/d/' + o.id + '/edit' }; }) }; };
     if (fn === 'sisObras') return obras();
+    if (fn === 'sisAcessoSistema') { if (a === 'so_eu') st.so = true; if (a === 'liberar') st.so = false; return obras().acesso; }
     if (fn === 'sisObraNova') { OB.push({ id: 'X' + (n++), nome: args[0], resp: args[1] }); return obras(); }
     if (fn === 'sisObraCadastrar') { OB.push({ id: 'Y' + (n++), nome: 'OBRA CADASTRADA', resp: args[1] }); return obras(); }
     if (fn === 'sisObraRemover') { OB = OB.filter(function (o) { return o.id !== a; }); return obras(); }
